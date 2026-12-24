@@ -13,5 +13,9 @@ export default defineConfig([
             globals: globals.browser,
             parserOptions: { ecmaFeatures: { jsx: true } }
         }
+    },
+    {
+        files: ['*.config.js'],
+        languageOptions: { globals: globals.node }
     }
 ]);

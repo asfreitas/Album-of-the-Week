@@ -1,35 +1,31 @@
-const jsonHeaders = { 'Content-Type': 'application/json' };
+let handleUnauthorized = null;
 
-async function readJson(response) {
+// Sets the function to call when the backend says that nobody is logged in
+export function onUnauthorized(handler) {
+    handleUnauthorized = handler;
+}
+
+// Throws an error with the status if the backend refuses the request
+async function request(url, options) {
+    const response = await fetch(url, options);
+
+    if (response.status === 401) {
+        handleUnauthorized?.();
+    }
     if (!response.ok) {
-        throw new Error(`${response.url} answered with status ${response.status}`);
+        throw Object.assign(new Error(`${url} answered with status ${response.status}`), { status: response.status });
     }
     return response.json();
 }
 
-// Returns undefined if the request fails
-export async function getData(url, headers) {
-    try {
-        return await readJson(await fetch(url, { headers }));
-    }
-    catch (error) {
-        console.error(error);
-    }
+export function getData(url) {
+    return request(url);
 }
 
-async function sendData(method, url, headers, body) {
-    const response = await fetch(url, {
-        method,
-        headers: { ...headers, ...jsonHeaders },
+export function postData(url, body) {
+    return request(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body)
     });
-    return readJson(response);
-}
-
-export function postData(url, headers, body) {
-    return sendData('POST', url, headers, body);
-}
-
-export function putData(url, headers, body) {
-    return sendData('PUT', url, headers, body);
 }

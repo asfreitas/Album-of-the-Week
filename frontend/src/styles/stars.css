@@ -1,0 +1,62 @@
+.star {
+    color: var(--line);
+}
+
+.star.filled {
+    color: var(--accent);
+}
+
+.stars {
+    display: inline-flex;
+    gap: .125rem;
+    font-size: .875rem;
+}
+
+.score {
+    white-space: nowrap;
+}
+
+.score .star {
+    margin-right: .375rem;
+    font-size: .8em;
+}
+
+.starPicker {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.starPicker legend {
+    padding: 0;
+    font-weight: 600;
+}
+
+.starPicker label {
+    position: relative;
+    padding: .375rem .375rem .375rem 0;
+    font-size: 1.75rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.starPicker label:not(.filled) {
+    color: var(--control);
+}
+
+.starPicker label:has(:focus-visible) {
+    outline: 2px solid var(--accent);
+    border-radius: var(--radius);
+}
+
+/* preview the rating under the mouse */
+@media (hover: hover) {
+    .starPicker:has(label:hover) label {
+        color: var(--accent-hover);
+    }
+
+    .starPicker label:hover ~ label {
+        color: var(--control) !important;
+    }
+}

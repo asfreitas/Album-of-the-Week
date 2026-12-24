@@ -20,7 +20,12 @@ Needs Node 22.22 or newer and a CockroachDB database.
 
 1. Run `npm install` in both `frontend` and `backend`.
 2. Copy `backend/.env.example` to `backend/.env` and fill in the CockroachDB connection string and a contact address for MusicBrainz.
-3. Run `npm run build` in `frontend`, then `npm start` in `backend`. The tables are created on the first start.
+3. Run `npm run set-password -- <username>` in `backend` to add yourself. Everything needs a login, so repeat this for each friend.
+4. Run `npm run build` in `frontend`, then `npm start` in `backend`.
+
+A user called `guest` can look at everything, but can't rate, like or add anything. `set-password` also gives an existing user a new password.
+
+While working on the frontend, run `npm start` in `frontend` next to the backend. It expects the backend on port 80, set `BACKEND_URL` if it runs somewhere else.
 
 `npm test` in `backend` runs the tests on an in-memory database, so it needs no setup.
 

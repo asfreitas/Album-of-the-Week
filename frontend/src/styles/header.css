@@ -1,28 +1,81 @@
-.dropdown-menu.show {
-    background-color:#343a40;
-    border-color:#343a40;
-}
-.dropdown-menu.show:hover {
-    background-color:#343a40;
-    border-color:#343a40;
-}
-
-
-.alert {
-    position:inherit !important;
-}
-#logout-button.dropdown-item {
-    color:rgba(255, 255, 255, 0.53);
+.siteHeader {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 2rem;
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 1rem 1.5rem 0;
 }
 
-#logout-button:hover {
-    background-color:#636567;
+.brand {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+    text-decoration: none;
 }
 
-.login {
-
+.brand .disc {
+    width: 1.75rem;
+    outline: 1px solid var(--control);
 }
-.navbar {
-    position:relative !important;
-    padding-left:.5rem;
+
+.siteNav {
+    display: flex;
+    gap: 1.5rem;
+}
+
+.siteNav a {
+    padding: .5rem 0;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    text-decoration: none;
+}
+
+.siteNav a:hover {
+    color: var(--text);
+}
+
+.siteNav a.active {
+    border-color: var(--accent);
+    color: var(--text);
+}
+
+.account {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    min-width: 0;
+    margin-left: auto;
+}
+
+.accountName {
+    overflow: hidden;
+    max-width: 10rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.account .textButton {
+    margin-right: -.5rem;
+    white-space: nowrap;
+}
+
+/* the links get a row of their own */
+@media (max-width: 47.99rem) {
+    .siteHeader {
+        gap: .25rem 1rem;
+        padding-inline: 1rem;
+    }
+
+    .siteNav {
+        order: 1;
+        width: 100%;
+    }
+
+    .accountName {
+        display: none;
+    }
 }

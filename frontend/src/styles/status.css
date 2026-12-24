@@ -1,0 +1,19 @@
+.status {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    padding: 4rem 1.5rem;
+    color: var(--muted);
+    text-align: center;
+}
+
+/* doesn't flash when loading is quick */
+.loading {
+    animation: appear .3s .4s backwards;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+    }
+}

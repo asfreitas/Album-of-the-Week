@@ -1,17 +1,15 @@
 const db = require('../db');
 
-// Returns false if the user doesn't exist. Liking a track twice has no effect.
-async function likeTrack(username, trackId) {
-    const { rows: [user] } = await db.query('SELECT id FROM users WHERE username = $1', [username]);
-
-    if (!user) {
-        return false;
-    }
+// Liking a track twice has no effect
+async function likeTrack(userId, trackId) {
     await db.query(
         'INSERT INTO track_likes (track_id, user_id) VALUES ($1, $2) ON CONFLICT (track_id, user_id) DO NOTHING',
-        [trackId, user.id]
+        [trackId, userId]
     );
-    return true;
 }
 
-module.exports = { likeTrack };
+async function unlikeTrack(userId, trackId) {
+    await db.query('DELETE FROM track_likes WHERE track_id = $1 AND user_id = $2', [trackId, userId]);
+}
+
+module.exports = { likeTrack, unlikeTrack };

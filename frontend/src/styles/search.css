@@ -1,9 +1,6 @@
-.searchBar {
-    text-align: center;
-    max-width:auto;
-    padding-left:25%;
-    padding-right:25%;
-    padding-top:2%;
-    padding-bottom:5%;
+.searchForm {
+    display: flex;
+    gap: .75rem;
+    max-width: 36rem;
+    margin: 1.5rem 0 2.5rem;
 }
-

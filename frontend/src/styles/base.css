@@ -1,0 +1,202 @@
+:root {
+    --background: #12231f;
+    --surface: #1c342d;
+    --surface-hover: #264239;
+    --line: #35554a;
+    --control: #6d8d82;
+    --text: #eef3ec;
+    --muted: #a6bcb2;
+    --accent: #ff7d4d;
+    --accent-hover: #ff9a73;
+    --on-accent: #1f0d05;
+    --error: #ffb4a8;
+    --radius: .375rem;
+
+    color-scheme: dark;
+    scrollbar-gutter: stable;
+    font-family: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+    font-optical-sizing: auto;
+    line-height: 1.5;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background-color: var(--background);
+    color: var(--text);
+}
+
+h1,
+h2,
+p {
+    margin: 0;
+}
+
+h1,
+h2 {
+    line-height: 1.1;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+}
+
+h1 {
+    font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+    font-weight: 700;
+    letter-spacing: -.02em;
+}
+
+h2 {
+    font-size: 1.5rem;
+    font-weight: 650;
+}
+
+a {
+    color: inherit;
+}
+
+button,
+input,
+select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+.page {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 5rem;
+}
+
+@media (max-width: 47.99rem) {
+    .page {
+        padding: 1.75rem 1rem 4rem;
+    }
+}
+
+.muted {
+    color: var(--muted);
+}
+
+.visuallyHidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.cover {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    background-color: var(--surface);
+    border-radius: 2px;
+}
+
+/* facts about an album next to each other, like the year and who picked it */
+.metaList {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem 1.25rem;
+    color: var(--muted);
+}
+
+.button {
+    display: inline-block;
+    padding: .625rem 1.125rem;
+    border: 1px solid var(--control);
+    border-radius: var(--radius);
+    background: none;
+    color: var(--text);
+    font-weight: 600;
+    line-height: 1.25;
+    text-decoration: none;
+}
+
+.button:hover {
+    background-color: var(--surface-hover);
+}
+
+.button.primary {
+    border-color: var(--accent);
+    background-color: var(--accent);
+    color: var(--on-accent);
+}
+
+.button.primary:hover {
+    border-color: var(--accent-hover);
+    background-color: var(--accent-hover);
+}
+
+.button:disabled {
+    opacity: .6;
+    cursor: default;
+}
+
+.textButton {
+    padding: .5rem;
+    border: 0;
+    border-radius: var(--radius);
+    background: none;
+    color: var(--muted);
+}
+
+.textButton:hover {
+    color: var(--text);
+}
+
+/* :where keeps it easy to override */
+:where(input:not([type='checkbox'], [type='radio']), select) {
+    width: 100%;
+    min-width: 0;
+    height: 2.75rem;
+    padding: 0 .75rem;
+    border: 1px solid var(--control);
+    border-radius: var(--radius);
+    background-color: var(--surface);
+    color: var(--text);
+}
+
+input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+}
+
+.form {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 24rem;
+}
+
+.form .button {
+    justify-self: start;
+}
+
+.field {
+    display: grid;
+    gap: .375rem;
+}
+
+.field label {
+    font-weight: 600;
+}
+
+.formError {
+    color: var(--error);
+}

@@ -1,84 +1,72 @@
 import { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
-import Alert from 'react-bootstrap/Alert';
-import Form from 'react-bootstrap/Form';
-import Button from 'react-bootstrap/Button';
-import Album from './albums/albumtile';
-import { API_URL } from '../config';
+import Cover from './cover';
+import { LoadError, Loading } from './status';
 import { postData } from '../helpers/fetch';
 import { useApi } from '../hooks/useApi';
-import { useCurrentUser } from '../hooks/useCurrentUser';
+import { useAuth } from '../hooks/useAuth';
 
-import './albums/styles/album.css';
-import '../styles/addalbum.css';
+import '../styles/addAlbum.css';
 
 function AddAlbumForm({ album }) {
     const navigate = useNavigate();
-    const currentUser = useCurrentUser();
-    const users = useApi('/backend/users/getUsernames');
-    const [selectedName, setSelectedName] = useState();
-    const [isAlbumOfTheWeek, setIsAlbumOfTheWeek] = useState(false);
+    const { user: currentUser } = useAuth();
+    const { data: users, error, reload } = useApi('/backend/users/getUsernames');
     const [saving, setSaving] = useState(false);
-    const [failed, setFailed] = useState(false);
-
-    if (!users) {
-        return null;
-    }
-
-    const name = selectedName ?? users[0]?.username;
+    const [message, setMessage] = useState('');
 
     async function handleSubmit(event) {
         event.preventDefault();
+        const form = new FormData(event.currentTarget);
         setSaving(true);
-        setFailed(false);
+        setMessage('');
 
         try {
-            const saved = await postData(API_URL + '/backend/album/add', undefined, {
+            const saved = await postData('/backend/album/add', {
                 album_id: album.album_id,
-                user: name,
-                isAlbumOfTheWeek,
-                currentuser: currentUser
+                user: form.get('pickedBy'),
+                isAlbumOfTheWeek: form.has('isAlbumOfTheWeek')
             });
             navigate(`/albums/${saved.album_id}`, { replace: true });
         }
         catch (error) {
             console.error(error);
-            setFailed(true);
+            setMessage(error.status === 403
+                ? 'Guests can\'t add albums.'
+                : 'The album wasn\'t added. Try again in a moment.');
             setSaving(false);
         }
     }
 
+    if (error) {
+        return <LoadError onRetry={reload}>The list of friends could not be loaded.</LoadError>;
+    }
+    if (!users) {
+        return <Loading />;
+    }
+
     return (
-        <Form onSubmit={handleSubmit}>
-            <Form.Group controlId='pickedBy'>
-                <Form.Label>Who picked this album?</Form.Label>
-                <Form.Select
-                    name='name'
-                    value={name}
-                    onChange={event => setSelectedName(event.target.value)}
-                >
-                    {users.map(user => (
+        <form className='form' onSubmit={handleSubmit}>
+            <div className='field'>
+                <label htmlFor='pickedBy'>Picked by</label>
+                <select id='pickedBy' name='pickedBy' defaultValue={currentUser.username}>
+                    {users.filter(user => user.username !== 'guest').map(user => (
                         <option key={user._id} value={user.username}>{user.username}</option>
                     ))}
-                </Form.Select>
-            </Form.Group>
-            <Form.Check
-                id='isAlbumOfTheWeek'
-                className='checkBox'
-                name='isAlbumOfTheWeek'
-                label='This is the album of the week'
-                checked={isAlbumOfTheWeek}
-                onChange={event => setIsAlbumOfTheWeek(event.target.checked)}
-            />
-            <Button variant='primary' type='submit' disabled={saving}>
-                {saving ? 'Adding...' : 'Submit'}
-            </Button>
-            {failed && (
-                <Alert variant='danger' className='mt-3'>
-                    {currentUser ? 'The album could not be added, please try again' : 'You need to log in to add albums'}
-                </Alert>
-            )}
-        </Form>
+                </select>
+            </div>
+            <label className='checkbox'>
+                <input type='checkbox' name='isAlbumOfTheWeek' />
+                <span>
+                    Make this the album of the week
+                    <span className='hint'>It takes the place of the current one.</span>
+                </span>
+            </label>
+            {message && <p className='formError' role='alert'>{message}</p>}
+            <button className='button primary' disabled={saving}>
+                {saving ? 'Adding album…' : 'Add album'}
+            </button>
+        </form>
     );
 }
 
@@ -91,12 +79,17 @@ export default function AddAlbum() {
     }
 
     return (
-        <>
-            <title>{`Add ${album.title} to the List`}</title>
-            <Album showBody={false} showStars={false} album={album} />
-            <div className='mainForm'>
+        <div className='page addAlbum'>
+            <title>{`Add ${album.title}`}</title>
+            <Cover album={album} />
+            <div>
+                <h1>{album.title}</h1>
+                <p className='metaList'>
+                    <span>{album.artist?.name}</span>
+                    {album.releaseDate && <span>{album.releaseDate}</span>}
+                </p>
                 <AddAlbumForm album={album} />
             </div>
-        </>
+        </div>
     );
 }

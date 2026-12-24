@@ -1,0 +1,57 @@
+.loginPage {
+    position: relative;
+    display: grid;
+    align-items: center;
+    min-height: 100dvh;
+    padding: 2rem 1.5rem;
+    overflow: hidden;
+}
+
+.loginContent {
+    position: relative;
+    display: grid;
+    gap: 2rem;
+    width: 100%;
+    max-width: 64rem;
+    margin: 0 auto;
+}
+
+.loginContent h1 {
+    max-width: 7ch;
+    font-size: clamp(3rem, 2rem + 5vw, 5.5rem);
+    line-height: .95;
+}
+
+.loginContent .form {
+    width: 100%;
+    max-width: 21rem;
+}
+
+.loginDisc {
+    position: absolute;
+    top: 50%;
+    left: 52%;
+    width: max(44rem, 62vw);
+    translate: 0 -50%;
+}
+
+/* only the edge of the record, so it isn't behind the form */
+@media (max-width: 59.99rem) {
+    .loginPage {
+        align-items: start;
+        padding-top: 9rem;
+    }
+
+    .loginContent h1 {
+        max-width: none;
+        font-size: clamp(2.5rem, 11vw, 4rem);
+    }
+
+    .loginDisc {
+        top: 0;
+        left: auto;
+        right: -4rem;
+        width: 17rem;
+        translate: 0 -55%;
+    }
+}

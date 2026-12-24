@@ -1,7 +1,8 @@
 const path = require('path');
 
 const express = require('express');
-const cors = require('cors');
+const { requireLogin } = require('./routes/helpers/session');
+const authRouter = require('./routes/auth');
 const albumsRouter = require('./routes/albums');
 const usersRouter = require('./routes/users');
 const searchRouter = require('./routes/search');
@@ -10,10 +11,12 @@ const ratingsRouter = require('./routes/ratings');
 const app = express();
 const frontend = path.join(__dirname, '../frontend/build');
 
-app.use(cors());
+app.set('trust proxy', 1); // hosts like Heroku handle https in front of the app
 app.use(express.json()); // support json encoded bodies
 app.use(express.urlencoded({ extended: true })); // support encoded bodies
 
+app.use('/backend/auth', authRouter);
+app.use('/backend', requireLogin); // everything below needs a logged in user
 app.use('/backend/album', albumsRouter);
 app.use('/backend/users', usersRouter);
 app.use('/backend/addNew', searchRouter);

@@ -1,0 +1,111 @@
+.weekly {
+    display: grid;
+    grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+    align-items: center;
+    /* leaves room for the record */
+    gap: 11rem;
+    margin-bottom: 5rem;
+}
+
+.sleeve {
+    position: relative;
+    display: block;
+}
+
+.sleeve .cover {
+    position: relative;
+    box-shadow: .25rem 0 1rem rgb(0 0 0 / .4);
+}
+
+.sleeve .disc {
+    position: absolute;
+    inset: 2%;
+    translate: 36% 0;
+    animation: slideOut .9s .2s cubic-bezier(.2, .8, .2, 1) backwards;
+}
+
+@keyframes slideOut {
+    from {
+        translate: 0 0;
+        rotate: -90deg;
+    }
+}
+
+.weeklyLabel {
+    margin-bottom: .75rem;
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.weekly h1 {
+    font-size: clamp(2.25rem, 1.25rem + 3.5vw, 4rem);
+    line-height: 1;
+}
+
+.weeklyArtist {
+    margin: .75rem 0;
+    font-size: 1.375rem;
+    line-height: 1.3;
+}
+
+.weekly .button {
+    margin-top: 1.75rem;
+}
+
+.collectionHeader {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+    margin-bottom: 1.5rem;
+}
+
+.collectionHeader h2 {
+    margin-right: auto;
+}
+
+.collectionHeader .muted {
+    font-weight: 400;
+}
+
+.collectionHeader input {
+    width: 17rem;
+}
+
+.collectionHeader select {
+    width: auto;
+}
+
+@media (max-width: 59.99rem) {
+    .weekly {
+        grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+        gap: 8rem;
+    }
+}
+
+@media (max-width: 47.99rem) {
+    .weekly {
+        grid-template-columns: 1fr;
+        gap: 1.75rem;
+        margin-bottom: 3.5rem;
+    }
+
+    .sleeve {
+        width: 70%;
+    }
+
+    .collectionHeader h2 {
+        width: 100%;
+    }
+
+    .collectionHeader input,
+    .collectionHeader select {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sleeve .disc {
+        animation: none;
+    }
+}

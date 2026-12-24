@@ -1,25 +1,36 @@
 import { useEffect, useState } from 'react';
-import { API_URL } from '../config';
 import { getData } from '../helpers/fetch';
 
-// Loads JSON from the backend. Returns undefined until it has loaded, or if the request failed.
+// Loads JSON from the backend. Both data and error are undefined while loading.
+// Loads nothing without a path. Call reload to try again after an error.
 export function useApi(path) {
-    const [data, setData] = useState();
+    const [result, setResult] = useState({});
+    const [attempt, setAttempt] = useState(0);
 
     useEffect(() => {
         let ignore = false;
 
-        getData(API_URL + path).then(result => {
-            // skip responses that arrive after the path changed or the component unmounted
-            if (!ignore) {
-                setData(result);
-            }
-        });
+        if (path) {
+            getData(path)
+                .then(data => ({ data }), error => ({ error }))
+                .then(loaded => {
+                    // skip responses that arrive after the path changed or the component unmounted
+                    if (!ignore) {
+                        setResult({ ...loaded, path, attempt });
+                    }
+                });
+        }
 
         return () => {
             ignore = true;
         };
-    }, [path]);
+    }, [path, attempt]);
 
-    return data;
+    const isCurrent = result.path === path && result.attempt === attempt;
+
+    return {
+        data: isCurrent ? result.data : undefined,
+        error: isCurrent ? result.error : undefined,
+        reload: () => setAttempt(attempt + 1)
+    };
 }

@@ -47,6 +47,21 @@ async function addUser(username, password) {
     ]);
 }
 
+// Adds the user if they don't exist yet. Ends their sessions, in case someone else knew the old password.
+async function setPassword(username, password) {
+    const hash = await hashPassword(password);
+
+    await db.transaction(async client => {
+        const { rows: [user] } = await client.query(
+            `INSERT INTO users (username, password_hash) VALUES ($1, $2)
+             ON CONFLICT (username) DO UPDATE SET password_hash = excluded.password_hash
+             RETURNING id`,
+            [username, hash]
+        );
+        await client.query('DELETE FROM sessions WHERE user_id = $1', [user.id]);
+    });
+}
+
 // Returns the user, or null if the username or password is wrong
 async function login(username, password) {
     const { rows: [user] } = await db.query(
@@ -60,4 +75,4 @@ async function login(username, password) {
     return { _id: user._id, username: user.username };
 }
 
-module.exports = { hashPassword, verifyPassword, getUsernames, addUser, login };
+module.exports = { hashPassword, verifyPassword, getUsernames, addUser, setPassword, login };

@@ -10,6 +10,8 @@ const SELECT_ALBUMS = `
         albums.popularity,
         albums.old_popularity AS "oldPopularity",
         albums.genres,
+        (SELECT AVG(rating)::FLOAT8 FROM ratings WHERE ratings.album_id = albums.album_id) AS "averageRating",
+        (SELECT COUNT(*)::INT4 FROM ratings WHERE ratings.album_id = albums.album_id) AS "ratingCount",
         json_build_object(
             'artist_id', artists.artist_id,
             'name', artists.name,

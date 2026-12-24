@@ -1,0 +1,10 @@
+.disc {
+    display: block;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle, var(--background) 0 2.5%, transparent 3%),
+        radial-gradient(circle, var(--accent) 0 17%, transparent 17.5%),
+        conic-gradient(from 30deg, transparent, rgb(255 255 255 / .12) 8%, transparent 18% 50%, rgb(255 255 255 / .12) 58%, transparent 68%),
+        repeating-radial-gradient(circle, #0a1512 0 1.2%, #13211d 1.5% 1.8%);
+}

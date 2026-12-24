@@ -1,5 +1,6 @@
 const router = require('express').Router();
 const asyncHandler = require('./helpers/asyncHandler');
+const { requireMember } = require('./helpers/session');
 const Album = require('../models/album.model');
 const Track = require('../models/track.model');
 const musicbrainz = require('../services/musicbrainz');
@@ -17,16 +18,14 @@ router.get('/getWeeklyAlbum', asyncHandler(async (req, res) => {
     sendAlbum(res, await Album.getWeekly());
 }));
 
-router.post('/likeTrack', asyncHandler(async (req, res) => {
-    const { user, trackId } = req.body;
-
-    if (!user || user === 'guest') {
-        return res.status(403).json({ error: 'You need to log in to like tracks' });
-    }
-    if (!await Track.likeTrack(user, trackId)) {
-        return res.status(404).json({ error: 'User not found' });
-    }
+router.post('/likeTrack', requireMember, asyncHandler(async (req, res) => {
+    await Track.likeTrack(req.user._id, req.body.trackId);
     res.json({ liked: true });
+}));
+
+router.post('/unlikeTrack', requireMember, asyncHandler(async (req, res) => {
+    await Track.unlikeTrack(req.user._id, req.body.trackId);
+    res.json({ liked: false });
 }));
 
 router.get('/', asyncHandler(async (req, res) => {
@@ -44,12 +43,9 @@ router.get('/year', asyncHandler(async (req, res) => {
     res.json(Number.isInteger(year) ? await Album.getByYear(year) : []);
 }));
 
-router.post('/add', asyncHandler(async (req, res) => {
-    const { album_id, user, isAlbumOfTheWeek, currentuser } = req.body;
-
-    if (!currentuser || currentuser.username === 'guest') {
-        return res.status(403).json({ error: 'You need to log in to add albums' });
-    }
+router.post('/add', requireMember, asyncHandler(async (req, res) => {
+    // user is who picked the album, which can be someone else
+    const { album_id, user, isAlbumOfTheWeek } = req.body;
 
     if (!MUSICBRAINZ_ID.test(album_id)) {
         return res.status(400).json({ error: 'Invalid album id' });
