@@ -1,4 +1,8 @@
-
+/* Bootstrap 4's dark gray, which the hover colors in this app are based on */
+:root {
+    --bs-dark: #343a40;
+    --bs-dark-rgb: 52, 58, 64;
+}
 .root {
     min-height: 100%;
     overflow-x: hidden;

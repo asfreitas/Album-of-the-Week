@@ -4,11 +4,11 @@
   "description": "",
   "main": "../frontend/index.js",
   "scripts": {
-    "test2": "echo \"hello\"",
     "start": "node server.js",
     "dev": "nodemon -r dotenv/config server.js ",
     "client": "npm start --prefix client",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test",
+    "migrate": "node scripts/migrate-from-mongo.js"
   },
   "server-dev": "cross-env NODE_ENV=development nodemon server.js",
   "server-prod": "cross-env NODE_ENV=production nodemon server/server.js",
@@ -20,9 +20,14 @@
     "cors": "^2.8.5",
     "dotenv": "^8.2.0",
     "express": "^4.17.1",
-    "mongoose": "^5.11.13",
     "multiparty": "^4.2.2",
     "node-fetch": "^2.6.1",
-    "nodemon": "^2.0.7"
+    "nodemon": "^2.0.7",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@electric-sql/pglite-socket": "^0.3.5",
+    "mongodb": "^8.0.0"
   }
 }

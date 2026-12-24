@@ -1,66 +1,33 @@
+const jsonHeaders = { 'Content-Type': 'application/json' };
 
-// headers should include 'json' or 'form' as the value to the key 'content'
-const contentTypes = {
-  'json': 'application/json',
-  'form': 'application/x-www-form-urlencoded'
-}
-let headerDict = {
-  'access_token': undefined,
-  'content': 'json'
-};
-  export async function getData(url, headers=undefined) {
-    let myHeaders = undefined;
-
-    if(headers){
-      myHeaders = setHeaders(headers);
-    }
-
+// Returns undefined if the request fails or the response isn't JSON
+export async function getData(url, headers) {
     try {
-      const response = await fetch(url, {
-        headers: myHeaders,
-        mode:'cors',
-        method: 'GET',
-      });
-      const data = await response.json();
-      return data;
+        const response = await fetch(url, { headers });
+        return await response.json();
     }
-    catch(error) {
-      console.log(error);
+    catch (error) {
+        console.error(error);
     }
+}
 
-  }
-  // 
-  export async function postData(url, headers = headerDict, body = undefined) {
-    const myHeaders = setHeaders(headers);
+async function sendData(method, url, headers, body) {
     const response = await fetch(url, {
-      headers: myHeaders,
-      method: 'POST',
-      body: JSON.stringify(body)
+        method,
+        headers: { ...headers, ...jsonHeaders },
+        body: JSON.stringify(body)
     });
-    if(response.status !== 501) { // needs to be fixed
-      const data = await response.json();
-      return data;
 
+    // the backend answers 501 after adding an album (needs to be fixed there)
+    if (response.status !== 501) {
+        return response.json();
     }
-  }
+}
 
-  export async function putData(url, headers=headerDict, body=undefined) {
-    const myHeaders = setHeaders(headers);
+export function postData(url, headers, body) {
+    return sendData('POST', url, headers, body);
+}
 
-    const response = await fetch(url, {
-      headers: myHeaders,
-      method: 'PUT',
-      body: JSON.stringify(body)
-    });
-    const data = await response.json();
-    return data;
-
-  }
-
-// when setting headers include a dictionary using both 'content' and 'access_token'
-  function setHeaders(data) {
-    if(!data) return undefined;
-    data['Content-Type'] = contentTypes['json']
-
-    return data;
-  }
+export function putData(url, headers, body) {
+    return sendData('PUT', url, headers, body);
+}
