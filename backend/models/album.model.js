@@ -12,6 +12,22 @@ const SELECT_ALBUMS = `
         albums.genres,
         (SELECT AVG(rating)::FLOAT8 FROM ratings WHERE ratings.album_id = albums.album_id) AS "averageRating",
         (SELECT COUNT(*)::INT4 FROM ratings WHERE ratings.album_id = albums.album_id) AS "ratingCount",
+        (
+            SELECT COALESCE(
+                json_agg(json_build_object(
+                    '_id', ratings.id,
+                    'rating', ratings.rating,
+                    'user', json_build_object('_id', raters.id, 'username', raters.username)
+                ) ORDER BY ratings.created_at, raters.username),
+                '[]'::JSON
+            )
+            FROM ratings
+            JOIN users AS raters ON raters.id = ratings.user_id
+            WHERE ratings.album_id = albums.album_id
+        ) AS ratings,
+        ARRAY(
+            SELECT user_id::TEXT FROM album_reveals WHERE album_reveals.album_id = albums.album_id
+        ) AS "revealedBy",
         json_build_object(
             'artist_id', artists.artist_id,
             'name', artists.name,
@@ -49,29 +65,9 @@ async function getTracks(albumId) {
     return rows;
 }
 
-async function getRatings(albumId) {
-    const { rows } = await db.query(
-        `SELECT
-            ratings.id AS "_id",
-            ratings.rating,
-            json_build_object('_id', users.id, 'username', users.username) AS "user"
-         FROM ratings
-         JOIN users ON users.id = ratings.user_id
-         WHERE ratings.album_id = $1
-         ORDER BY ratings.created_at, users.username`,
-        [albumId]
-    );
-    return rows;
-}
-
-// Adds the tracks and ratings that are only needed when showing a single album
-async function withDetails(album) {
-    if (!album) {
-        return null;
-    }
-    const [tracks, ratings] = await Promise.all([getTracks(album.album_id), getRatings(album.album_id)]);
-
-    return { ...album, tracks, ratings };
+// Adds the tracks, which are only needed when showing a single album
+async function withTracks(album) {
+    return album ? { ...album, tracks: await getTracks(album.album_id) } : null;
 }
 
 async function getAll() {
@@ -86,12 +82,12 @@ async function getByYear(year) {
 
 async function getById(albumId) {
     const { rows } = await db.query(`${SELECT_ALBUMS} WHERE albums.album_id = $1`, [albumId]);
-    return withDetails(rows[0]);
+    return withTracks(rows[0]);
 }
 
 async function getWeekly() {
     const { rows } = await db.query(`${SELECT_ALBUMS} WHERE albums.is_album_of_the_week`);
-    return withDetails(rows[0]);
+    return withTracks(rows[0]);
 }
 
 async function getReleaseYears() {
@@ -157,4 +153,12 @@ async function addAlbum({ album, username, isAlbumOfTheWeek }) {
     });
 }
 
-module.exports = { getAll, getByYear, getById, getWeekly, getReleaseYears, addAlbum };
+// Lets the user see the ratings of others from now on
+async function reveal(userId, albumId) {
+    await db.query(
+        'INSERT INTO album_reveals (user_id, album_id) VALUES ($1, $2) ON CONFLICT (user_id, album_id) DO NOTHING',
+        [userId, albumId]
+    );
+}
+
+module.exports = { getAll, getByYear, getById, getWeekly, getReleaseYears, addAlbum, reveal };

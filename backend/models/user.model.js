@@ -40,14 +40,46 @@ async function getUsernames() {
     return rows;
 }
 
-async function addUser(username, password) {
-    await db.query('INSERT INTO users (username, password_hash) VALUES ($1, $2)', [
-        username,
-        await hashPassword(password)
-    ]);
+// Only the scripts add users, so that nobody can do it through the site.
+// Returns false if the user already exists.
+async function addWithoutPassword(username) {
+    const { rowCount } = await db.query(
+        `INSERT INTO users (username)
+         SELECT $1::TEXT WHERE NOT EXISTS (SELECT 1 FROM users WHERE lower(username) = lower($1::TEXT))`,
+        [username]
+    );
+    return rowCount === 1;
 }
 
-// Adds the user if they don't exist yet. Ends their sessions, in case someone else knew the old password.
+// Capitals don't matter, unless there are more users with almost the same name
+async function find(username) {
+    const { rows } = await db.query(
+        `SELECT id AS "_id", username, password_hash FROM users
+         WHERE lower(username) = lower($1::TEXT)
+         ORDER BY username = $1::TEXT DESC, username
+         LIMIT 1`,
+        [username]
+    );
+    return rows[0] || null;
+}
+
+// In case someone else knew the old password
+async function endAccess(client, userId) {
+    await client.query('DELETE FROM sessions WHERE user_id = $1', [userId]);
+    await client.query('DELETE FROM password_resets WHERE user_id = $1', [userId]);
+}
+
+// For existing users. Ends their sessions and reset link.
+async function changePassword(userId, password) {
+    const hash = await hashPassword(password);
+
+    await db.transaction(async client => {
+        await client.query('UPDATE users SET password_hash = $2 WHERE id = $1', [userId, hash]);
+        await endAccess(client, userId);
+    });
+}
+
+// Like changePassword, but adds the user if they don't exist yet. Only for the scripts.
 async function setPassword(username, password) {
     const hash = await hashPassword(password);
 
@@ -58,21 +90,49 @@ async function setPassword(username, password) {
              RETURNING id`,
             [username, hash]
         );
-        await client.query('DELETE FROM sessions WHERE user_id = $1', [user.id]);
+        await endAccess(client, user.id);
     });
+}
+
+// Sets the password of a user without one. Returns the user, or null if there is no such user.
+async function setFirstPassword(username, password) {
+    const user = await find(username);
+
+    if (!user || user.password_hash) {
+        return null;
+    }
+    // checks again, because someone else can have set it in the meantime
+    const { rowCount } = await db.query(
+        'UPDATE users SET password_hash = $2 WHERE id = $1 AND password_hash IS NULL',
+        [user._id, await hashPassword(password)]
+    );
+    return rowCount === 1 ? { _id: user._id, username: user.username } : null;
+}
+
+async function needsPassword(username) {
+    const user = await find(username);
+    return user !== null && !user.password_hash;
 }
 
 // Returns the user, or null if the username or password is wrong
 async function login(username, password) {
-    const { rows: [user] } = await db.query(
-        'SELECT id AS "_id", username, password_hash FROM users WHERE username = $1',
-        [username]
-    );
+    const user = await find(username);
 
-    if (!user || !await verifyPassword(password, user.password_hash)) {
+    if (!user?.password_hash || !await verifyPassword(password, user.password_hash)) {
         return null;
     }
     return { _id: user._id, username: user.username };
 }
 
-module.exports = { hashPassword, verifyPassword, getUsernames, addUser, setPassword, login };
+module.exports = {
+    hashPassword,
+    verifyPassword,
+    getUsernames,
+    addWithoutPassword,
+    find,
+    changePassword,
+    setPassword,
+    setFirstPassword,
+    needsPassword,
+    login
+};

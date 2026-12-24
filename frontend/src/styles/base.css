@@ -109,7 +109,11 @@ button {
     border-radius: 2px;
 }
 
-/* facts about an album next to each other, like the year and who picked it */
+.cover.poster {
+    aspect-ratio: 2 / 3;
+}
+
+/* facts next to each other, like the year and who picked it */
 .metaList {
     display: flex;
     flex-wrap: wrap;

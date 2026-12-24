@@ -1,15 +1,20 @@
-.albumPage {
+.itemPage {
     display: grid;
     grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
     grid-template-rows: auto auto 1fr;
     grid-template-areas:
         'cover header'
-        'cover tracks'
-        'ratings tracks';
+        'cover details'
+        'ratings details';
     column-gap: 4rem;
 }
 
-.albumHeader {
+/* posters are taller, this keeps the ratings in view */
+.itemPage.movie {
+    grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+}
+
+.itemHeader {
     grid-area: header;
     margin-bottom: 2rem;
 }
@@ -20,13 +25,13 @@
     font-weight: 600;
 }
 
-.albumArtist {
+.itemCreator {
     margin: .5rem 0;
     font-size: 1.375rem;
     line-height: 1.3;
 }
 
-.albumCover {
+.itemCover {
     grid-area: cover;
 }
 
@@ -51,8 +56,8 @@
     border-top: 1px solid var(--line);
 }
 
-.albumTracks {
-    grid-area: tracks;
+.itemDetails {
+    grid-area: details;
 }
 
 /* stays in view, as the track that was clicked can be far down the page */
@@ -70,16 +75,20 @@
 }
 
 @media (max-width: 47.99rem) {
-    .albumPage {
+    .itemPage {
         display: block;
     }
 
-    .albumHeader {
+    .itemHeader {
         margin-bottom: 1.25rem;
     }
 
-    .albumCover {
+    .itemCover {
         max-width: 20rem;
+    }
+
+    .movie .itemCover {
+        max-width: 13rem;
     }
 
     .ratings {

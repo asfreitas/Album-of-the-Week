@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import AlbumCard from './albumCard';
 import Cover from './cover';
 import Disc from './disc';
-import { Score } from './stars';
+import ItemCard from './itemCard';
+import RevealRatings from './revealRatings';
+import { RatingList, Score } from './stars';
 import { Empty, LoadError, Loading } from './status';
 import { useApi } from '../hooks/useApi';
 import { useAuth } from '../hooks/useAuth';
@@ -11,49 +12,57 @@ import { useSavedScroll } from '../hooks/useScroll';
 
 import '../styles/home.css';
 
+// While ratings are hidden there is no average, only possibly the own rating
+const getScore = item => item.averageRating ?? item.ratings[0]?.rating ?? -1;
+
 // The backend returns the oldest addition first
 const sorts = {
-    added: { label: 'Recently added', sort: albums => albums.toReversed() },
-    year: { label: 'Release year', sort: albums => albums.toSorted((a, b) => a.releaseDate - b.releaseDate) },
+    added: { label: 'Recently added', sort: items => items.toReversed() },
+    year: { label: 'Release year', sort: items => items.toSorted((a, b) => a.releaseDate - b.releaseDate) },
     rating: {
         label: 'Highest rated',
-        sort: albums => albums.toSorted((a, b) => (b.averageRating ?? -1) - (a.averageRating ?? -1))
+        sort: items => items.toSorted((a, b) => getScore(b) - getScore(a))
     }
 };
 
-function matches(album, filter) {
-    return [album.title, album.artist?.name, album.user?.username, album.releaseDate]
+function matches(kind, item, filter) {
+    return [item.title, kind.getCreator(item), item.user?.username, item.releaseDate]
         .some(text => text?.toLowerCase().includes(filter.trim().toLowerCase()));
 }
 
-function WeeklyAlbum({ album }) {
+function Weekly({ kind, item, onReveal }) {
+    const path = kind.paths.item(item[kind.idField]);
+    const creator = kind.getCreator(item);
+
     return (
-        <section className='weekly' aria-labelledby='weekly-title'>
-            <Link className='sleeve' to={`/albums/${album.album_id}`} tabIndex={-1} aria-hidden='true'>
-                <Disc />
-                <Cover album={album} />
+        <section className={`weekly ${kind.name}`} aria-labelledby='weekly-title'>
+            <Link className='sleeve' to={path} tabIndex={-1} aria-hidden='true'>
+                <Disc kind={kind} />
+                <Cover kind={kind} item={item} />
             </Link>
             <div className='weeklyInfo'>
-                <p className='weeklyLabel'>This week we&rsquo;re listening to</p>
-                <h1 id='weekly-title'>{album.title}</h1>
-                <p className='weeklyArtist'>{album.artist?.name}</p>
+                <p className='weeklyLabel'>{kind.weeklyLabel}</p>
+                <h1 id='weekly-title'>{item.title}</h1>
+                {creator && <p className='weeklyCreator'>{kind.creatorPrefix}{creator}</p>}
                 <p className='metaList'>
-                    {album.releaseDate && <span>{album.releaseDate}</span>}
-                    {album.user && <span>Picked by {album.user.username}</span>}
-                    <Score average={album.averageRating} count={album.ratingCount} showCount />
+                    {item.releaseDate && <span>{item.releaseDate}</span>}
+                    {item.user && <span>Picked by {item.user.username}</span>}
+                    <Score average={item.averageRating} count={item.ratingCount} showCount />
                 </p>
-                <Link className='button primary' to={`/albums/${album.album_id}`}>Tracks and ratings</Link>
+                {item.ratings.length > 0 && <RatingList className='weeklyRatings' ratings={item.ratings} />}
+                {item.hiddenRatings > 0 && <RevealRatings kind={kind} item={item} onReveal={onReveal} />}
+                <Link className='button primary' to={path}>{kind.openLabel}</Link>
             </div>
         </section>
     );
 }
 
-function Collection({ albums, onOpen }) {
+function Collection({ kind, items, onOpen }) {
     // kept in the address, so they are still there after going back
     const [params, setParams] = useSearchParams();
     const [filter, setFilter] = useState(params.get('filter') ?? '');
     const [sort, setSort] = useState(sorts[params.get('sort')] ? params.get('sort') : 'added');
-    const shown = sorts[sort].sort(albums.filter(album => matches(album, filter)));
+    const shown = sorts[sort].sort(items.filter(item => matches(kind, item, filter)));
 
     function saveParams(newFilter, newSort) {
         setParams({
@@ -66,12 +75,12 @@ function Collection({ albums, onOpen }) {
         <section aria-labelledby='collection-title'>
             <div className='collectionHeader'>
                 <h2 id='collection-title'>
-                    All albums <span className='muted'>{albums.length}</span>
+                    All {kind.plural} <span className='muted'>{items.length}</span>
                 </h2>
                 <input
                     type='search'
-                    aria-label='Filter albums'
-                    placeholder='Title, artist, year or friend'
+                    aria-label={`Filter ${kind.plural}`}
+                    placeholder={kind.filterPlaceholder}
                     value={filter}
                     onChange={event => {
                         setFilter(event.target.value);
@@ -90,34 +99,36 @@ function Collection({ albums, onOpen }) {
                 </select>
             </div>
             {shown.length > 0 ? (
-                <div className='albumGrid'>
-                    {shown.map(album => <AlbumCard key={album.album_id} album={album} onClick={onOpen} />)}
+                <div className='itemGrid'>
+                    {shown.map(item => <ItemCard key={item[kind.idField]} kind={kind} item={item} onClick={onOpen} />)}
                 </div>
             ) : (
-                <Empty message={`No albums match “${filter.trim()}”.`} />
+                <Empty message={`No ${kind.plural} match “${filter.trim()}”.`} />
             )}
         </section>
     );
 }
 
-export default function Home() {
+export default function Home({ kind }) {
     const { isGuest } = useAuth();
-    const { data: albums, error, reload } = useApi('/backend/album');
-    const saveScroll = useSavedScroll(albums !== undefined);
-    const weeklyAlbum = albums?.find(album => album.isAlbumOfTheWeek);
+    const { data, error, reload } = useApi(kind.api.all);
+    const [revealed, setRevealed] = useState(null);
+    const items = data?.map(item => (item[kind.idField] === revealed?.[kind.idField] ? revealed : item));
+    const saveScroll = useSavedScroll(items !== undefined);
+    const weekly = items?.find(item => item[kind.weeklyField]);
 
     return (
         <div className='page'>
-            <title>Album of the Week</title>
-            {error && <LoadError onRetry={reload}>The albums could not be loaded.</LoadError>}
-            {!albums && !error && <Loading />}
-            {albums?.length === 0 && (
-                <Empty message='There are no albums yet.'>
-                    {!isGuest && <Link className='button primary' to='/search'>Add the first album</Link>}
+            <title>{kind.title}</title>
+            {error && <LoadError onRetry={reload}>The {kind.plural} could not be loaded.</LoadError>}
+            {!items && !error && <Loading />}
+            {items?.length === 0 && (
+                <Empty message={`There are no ${kind.plural} yet.`}>
+                    {!isGuest && <Link className='button primary' to={kind.paths.search}>Add the first {kind.name}</Link>}
                 </Empty>
             )}
-            {weeklyAlbum && <WeeklyAlbum album={weeklyAlbum} />}
-            {albums?.length > 0 && <Collection albums={albums} onOpen={saveScroll} />}
+            {weekly && <Weekly kind={kind} item={weekly} onReveal={setRevealed} />}
+            {items?.length > 0 && <Collection kind={kind} items={items} onOpen={saveScroll} />}
         </div>
     );
 }

@@ -35,9 +35,9 @@ before(async () => {
     const app = require('../app');
     await new Promise(resolve => { server = app.listen(0, '127.0.0.1', resolve); });
 
-    const { addUser } = require('../models/user.model');
+    const { setPassword } = require('../models/user.model');
     for (const username of ['alice', 'bob', 'guest']) {
-        await addUser(username, `${username} secret`);
+        await setPassword(username, `${username} secret`);
         cookies[username] = (await login(username, `${username} secret`)).cookie;
     }
 });
@@ -138,13 +138,26 @@ test('an empty database', async () => {
     assert.equal((await get('/album/nope')).status, 404);
 });
 
-test('users can be added', async () => {
+test('users cannot be added through the site', async () => {
+    const user = { username: 'mallory', password: 'some password' };
+
+    for (const who of [cookies.alice, cookies.guest, undefined]) {
+        cookie = who;
+        for (const path of ['/users/add', '/users', '/auth/first-password', '/auth/login']) {
+            const { status } = await send('POST', path, user);
+            assert.ok([401, 404].includes(status), `${path} answered ${status}`);
+        }
+    }
+    cookie = cookies.alice;
+    assert.deepEqual((await get('/users/getUsernames')).body.map(({ username }) => username), ['alice', 'bob', 'guest']);
+});
+
+test('passwords can have any characters', async () => {
+    const { setPassword } = require('../models/user.model');
     const user = { username: 'erin', password: '\u5bc6\u7801 \u{1F3B5} ' };
 
-    assert.equal((await post('/users/add', user)).status, 200);
+    await setPassword(user.username, user.password);
     assert.equal((await login(user.username, user.password)).status, 200);
-    assert.equal((await post('/users/add', { username: 'alice', password: 'other' })).status, 409);
-    assert.equal((await post('/users/add', { username: 'carol' })).status, 400);
 
     const names = (await get('/users/getUsernames')).body;
     assert.deepEqual(names.map(({ username }) => username), ['alice', 'bob', 'guest', 'erin']);
@@ -246,6 +259,7 @@ test('likes can be taken back, but only your own', async () => {
 });
 
 test('rating an album again replaces the rating', async () => {
+    await post('/album/reveal', { album_id: ids.first });
     const rate = rating => post('/ratings/addRating', { album_id: ids.first, rating });
     const ratings = async () => (await get(`/album/${ids.first}`)).body.ratings
         .map(({ user, rating }) => [user.username, rating]);
@@ -266,11 +280,16 @@ test('rating an album again replaces the rating', async () => {
 test('albums have an average rating', async () => {
     const albums = (await get('/album')).body;
     assert.deepEqual(albums.map(album => [album.averageRating, album.ratingCount]), [[3, 2], [null, 0]]);
+    assert.deepEqual(
+        albums.map(album => album.ratings.map(({ user, rating }) => [user.username, rating])),
+        [[['alice', 1], ['bob', 5]], []]
+    );
 });
 
 test('nobody can act as someone else', async () => {
     cookie = cookies.bob;
     const album = async () => (await get(`/album/${ids.first}`)).body;
+    await post('/album/reveal', { album_id: ids.first });
     const alices = (await album()).ratings.find(rating => rating.user.username === 'alice');
 
     assert.equal((await request('PUT', '/ratings/updateRating', { _id: alices._id, rating: 5 })).status, 404);
@@ -289,7 +308,6 @@ test('guests can look but not change anything', async () => {
     assert.equal((await post('/album/likeTrack', { trackId: 'f3' })).status, 403);
     assert.equal((await post('/album/unlikeTrack', { trackId: 'f3' })).status, 403);
     assert.equal((await post('/album/add', newAlbum(ids.first))).status, 403);
-    assert.equal((await post('/users/add', { username: 'x', password: 'y' })).status, 403);
 });
 
 test('invalid ratings are refused', async () => {

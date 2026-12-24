@@ -4,13 +4,23 @@
 CREATE TABLE IF NOT EXISTS users (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     username TEXT NOT NULL UNIQUE,
-    password_hash TEXT NOT NULL,
+    password_hash TEXT, -- empty until the first login
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- it used to be required
+ALTER TABLE users ALTER COLUMN password_hash DROP NOT NULL;
 
 CREATE TABLE IF NOT EXISTS sessions (
     token_hash TEXT PRIMARY KEY,
     user_id UUID NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    expires_at TIMESTAMPTZ NOT NULL
+);
+
+-- each user has at most one link for choosing a new password
+CREATE TABLE IF NOT EXISTS password_resets (
+    user_id UUID PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
+    token_hash TEXT NOT NULL UNIQUE,
     expires_at TIMESTAMPTZ NOT NULL
 );
 
@@ -69,4 +79,45 @@ CREATE TABLE IF NOT EXISTS ratings (
     rating INT4 NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     UNIQUE (album_id, user_id)
+);
+
+-- movie_id is the id that TMDB uses
+CREATE TABLE IF NOT EXISTS movies (
+    movie_id TEXT PRIMARY KEY,
+    title TEXT NOT NULL,
+    director TEXT,
+    actors TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
+    genres TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
+    runtime INT4,
+    overview TEXT,
+    poster TEXT,
+    release_year INT4,
+    is_movie_of_the_week BOOL NOT NULL DEFAULT false,
+    user_id UUID REFERENCES users (id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- there can only be one movie of the week
+CREATE UNIQUE INDEX IF NOT EXISTS movies_one_weekly_idx ON movies (is_movie_of_the_week) WHERE is_movie_of_the_week;
+
+CREATE TABLE IF NOT EXISTS movie_ratings (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    movie_id TEXT NOT NULL REFERENCES movies (movie_id) ON DELETE CASCADE,
+    user_id UUID NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    rating INT4 NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE (movie_id, user_id)
+);
+
+-- who has chosen to see the ratings of others
+CREATE TABLE IF NOT EXISTS album_reveals (
+    user_id UUID NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    album_id TEXT NOT NULL REFERENCES albums (album_id) ON DELETE CASCADE,
+    PRIMARY KEY (user_id, album_id)
+);
+
+CREATE TABLE IF NOT EXISTS movie_reveals (
+    user_id UUID NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    movie_id TEXT NOT NULL REFERENCES movies (movie_id) ON DELETE CASCADE,
+    PRIMARY KEY (user_id, movie_id)
 );

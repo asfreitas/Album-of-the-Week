@@ -17,7 +17,7 @@
 }
 
 .loginContent h1 {
-    max-width: 7ch;
+    max-width: 9ch;
     font-size: clamp(3rem, 2rem + 5vw, 5.5rem);
     line-height: .95;
 }
@@ -27,12 +27,36 @@
     max-width: 21rem;
 }
 
+.loginSwitch {
+    padding: 0;
+    color: inherit;
+    text-decoration: underline;
+}
+
+.resetContent h1 {
+    max-width: 10ch;
+}
+
+.resetContent > p {
+    max-width: 24rem;
+}
+
 .loginDisc {
     position: absolute;
     top: 50%;
     left: 52%;
     width: max(44rem, 62vw);
     translate: 0 -50%;
+}
+
+/* in front of the record, and as small next to it as in real life */
+.loginDisc.dvd {
+    top: auto;
+    bottom: 6%;
+    left: 49%;
+    width: max(17.6rem, 24.8vw);
+    translate: none;
+    box-shadow: 0 .5rem 2.5rem rgb(0 0 0 / .5);
 }
 
 /* only the edge of the record, so it isn't behind the form */
@@ -53,5 +77,14 @@
         right: -4rem;
         width: 17rem;
         translate: 0 -55%;
+    }
+
+    .loginDisc.dvd {
+        top: 0;
+        right: 9.5rem;
+        bottom: auto;
+        left: auto;
+        width: 6.8rem;
+        translate: 0 -25%;
     }
 }

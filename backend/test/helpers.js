@@ -50,11 +50,48 @@ const releases = {
 const fake = { requests: [], busy: 0, searchResults: Object.values(groups).slice(0, 2) };
 const realFetch = globalThis.fetch;
 
+const people = names => [...names].map(name => ({ name }));
+const movies = {
+    1: {
+        id: 1,
+        title: 'First Movie',
+        release_date: '1999-10-15',
+        poster_path: '/first.jpg',
+        runtime: 139,
+        overview: 'About something.',
+        genres: people(['Drama', 'Comedy']),
+        credits: {
+            crew: [{ name: 'Ann', job: 'Director' }, { name: 'Zed', job: 'Producer' }, { name: 'Ben', job: 'Director' }],
+            cast: people('ABCDEFG')
+        }
+    },
+    2: { id: 2, title: "It's 100% \"quoted\"", release_date: '', poster_path: null, runtime: 0, overview: '' }
+};
+
+// Stands in for TMDB
+const fakeTmdb = { requests: [], status: 200 };
+
+function answerTmdb(url, headers) {
+    fakeTmdb.requests.push({ url, headers });
+
+    if (fakeTmdb.status !== 200) {
+        return Response.json({}, { status: fakeTmdb.status });
+    }
+    if (url.pathname === '/3/search/movie') {
+        return Response.json({ results: Object.values(movies) });
+    }
+    const movie = movies[url.pathname.split('/').pop()];
+    return movie ? Response.json(movie) : Response.json({}, { status: 404 });
+}
+
 globalThis.fetch = async (input, options) => {
     const url = new URL(input);
 
     if (url.hostname === 'coverartarchive.org') {
         return new Response(null, { status: url.pathname.includes(ids.second) ? 404 : 307 });
+    }
+    if (url.hostname === 'api.themoviedb.org') {
+        return answerTmdb(url, options.headers);
     }
     if (url.hostname !== 'musicbrainz.org') {
         return realFetch(input, options);
@@ -102,4 +139,4 @@ async function startDatabase() {
     };
 }
 
-module.exports = { startDatabase, fake, ids, credit };
+module.exports = { startDatabase, fake, fakeTmdb, ids, credit };

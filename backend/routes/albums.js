@@ -1,5 +1,6 @@
 const router = require('express').Router();
 const asyncHandler = require('./helpers/asyncHandler');
+const hideRatings = require('./helpers/hideRatings');
 const { requireMember } = require('./helpers/session');
 const Album = require('../models/album.model');
 const Track = require('../models/track.model');
@@ -7,15 +8,20 @@ const musicbrainz = require('../services/musicbrainz');
 
 const MUSICBRAINZ_ID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i;
 
-function sendAlbum(res, album) {
+function sendAlbum(req, res, album) {
     if (!album) {
         return res.status(404).json({ error: 'Album not found' });
     }
-    res.json(album);
+    res.json(hideRatings(album, req.user));
 }
 
 router.get('/getWeeklyAlbum', asyncHandler(async (req, res) => {
-    sendAlbum(res, await Album.getWeekly());
+    sendAlbum(req, res, await Album.getWeekly());
+}));
+
+router.post('/reveal', asyncHandler(async (req, res) => {
+    await Album.reveal(req.user._id, req.body.album_id);
+    sendAlbum(req, res, await Album.getById(req.body.album_id));
 }));
 
 router.post('/likeTrack', requireMember, asyncHandler(async (req, res) => {
@@ -29,7 +35,7 @@ router.post('/unlikeTrack', requireMember, asyncHandler(async (req, res) => {
 }));
 
 router.get('/', asyncHandler(async (req, res) => {
-    res.json(await Album.getAll());
+    res.json((await Album.getAll()).map(album => hideRatings(album, req.user)));
 }));
 
 router.get('/getYears', asyncHandler(async (req, res) => {
@@ -39,8 +45,9 @@ router.get('/getYears', asyncHandler(async (req, res) => {
 // uses the year of the weekly album when no year is given
 router.get('/year', asyncHandler(async (req, res) => {
     const year = Number(req.query.year || (await Album.getWeekly())?.releaseDate);
+    const albums = Number.isInteger(year) ? await Album.getByYear(year) : [];
 
-    res.json(Number.isInteger(year) ? await Album.getByYear(year) : []);
+    res.json(albums.map(album => hideRatings(album, req.user)));
 }));
 
 router.post('/add', requireMember, asyncHandler(async (req, res) => {
@@ -70,7 +77,7 @@ router.post('/add', requireMember, asyncHandler(async (req, res) => {
 }));
 
 router.get('/:albumId', asyncHandler(async (req, res) => {
-    sendAlbum(res, await Album.getById(req.params.albumId));
+    sendAlbum(req, res, await Album.getById(req.params.albumId));
 }));
 
 module.exports = router;

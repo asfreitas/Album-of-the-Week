@@ -6,9 +6,9 @@ import { postData } from '../helpers/fetch';
 import { useApi } from '../hooks/useApi';
 import { useAuth } from '../hooks/useAuth';
 
-import '../styles/addalbum.css';
+import '../styles/addItem.css';
 
-function AddAlbumForm({ album }) {
+function AddForm({ kind, item }) {
     const navigate = useNavigate();
     const { user: currentUser } = useAuth();
     const { data: users, error, reload } = useApi('/backend/users/getUsernames');
@@ -22,18 +22,18 @@ function AddAlbumForm({ album }) {
         setMessage('');
 
         try {
-            const saved = await postData('/backend/album/add', {
-                album_id: album.album_id,
+            const saved = await postData(kind.api.add, {
+                [kind.idField]: item[kind.idField],
                 user: form.get('pickedBy'),
-                isAlbumOfTheWeek: form.has('isAlbumOfTheWeek')
+                [kind.weeklyField]: form.has('isWeekly')
             });
-            navigate(`/albums/${saved.album_id}`, { replace: true });
+            navigate(kind.paths.item(saved[kind.idField]), { replace: true });
         }
         catch (error) {
             console.error(error);
             setMessage(error.status === 403
-                ? 'Guests can\'t add albums.'
-                : 'The album wasn\'t added. Try again in a moment.');
+                ? `Guests can't add ${kind.plural}.`
+                : `The ${kind.name} wasn't added. Try again in a moment.`);
             setSaving(false);
         }
     }
@@ -56,39 +56,40 @@ function AddAlbumForm({ album }) {
                 </select>
             </div>
             <label className='checkbox'>
-                <input type='checkbox' name='isAlbumOfTheWeek' />
+                <input type='checkbox' name='isWeekly' />
                 <span>
-                    Make this the album of the week
+                    Make this the {kind.name} of the week
                     <span className='hint'>It takes the place of the current one.</span>
                 </span>
             </label>
             {message && <p className='formError' role='alert'>{message}</p>}
             <button className='button primary' disabled={saving}>
-                {saving ? 'Adding album…' : 'Add album'}
+                {saving ? `Adding ${kind.name}…` : `Add ${kind.name}`}
             </button>
         </form>
     );
 }
 
-export default function AddAlbum() {
-    const album = useLocation().state?.album;
+export default function AddItem({ kind }) {
+    const item = useLocation().state?.item;
 
-    // the album comes from the search page, so there is nothing to add without it
-    if (!album) {
-        return <Navigate to='/search' replace />;
+    // the item comes from the search page, so there is nothing to add without it
+    if (!item) {
+        return <Navigate to={kind.paths.search} replace />;
     }
+    const creator = kind.getCreator(item);
 
     return (
-        <div className='page addAlbum'>
-            <title>{`Add ${album.title}`}</title>
-            <Cover album={album} />
+        <div className={`page addItem ${kind.name}`}>
+            <title>{`Add ${item.title}`}</title>
+            <Cover kind={kind} item={item} />
             <div>
-                <h1>{album.title}</h1>
+                <h1>{item.title}</h1>
                 <p className='metaList'>
-                    <span>{album.artist?.name}</span>
-                    {album.releaseDate && <span>{album.releaseDate}</span>}
+                    {creator && <span>{creator}</span>}
+                    {item.releaseDate && <span>{item.releaseDate}</span>}
                 </p>
-                <AddAlbumForm album={album} />
+                <AddForm kind={kind} item={item} />
             </div>
         </div>
     );

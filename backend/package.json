@@ -10,7 +10,9 @@
     "test": "node --test test/*.test.js",
     "migrate": "node scripts/migrate-from-mongo.js",
     "relink": "node scripts/relink-albums.js",
-    "set-password": "node scripts/set-password.js"
+    "add-users": "node scripts/add-users.js",
+    "set-password": "node scripts/set-password.js",
+    "reset-link": "node scripts/reset-link.js"
   },
   "keywords": [],
   "author": "",

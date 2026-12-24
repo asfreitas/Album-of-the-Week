@@ -7,6 +7,7 @@ const albumsRouter = require('./routes/albums');
 const usersRouter = require('./routes/users');
 const searchRouter = require('./routes/search');
 const ratingsRouter = require('./routes/ratings');
+const moviesRouter = require('./routes/movies');
 
 const app = express();
 const frontend = path.join(__dirname, '../frontend/build');
@@ -21,6 +22,7 @@ app.use('/backend/album', albumsRouter);
 app.use('/backend/users', usersRouter);
 app.use('/backend/addNew', searchRouter);
 app.use('/backend/ratings', ratingsRouter);
+app.use('/backend/movie', moviesRouter);
 
 app.use(express.static(frontend));
 

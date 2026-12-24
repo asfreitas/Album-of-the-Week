@@ -13,10 +13,19 @@
     background-color: var(--background);
 }
 
+/* stays on one row, so the bar never covers the year that was jumped to */
 .decades {
     display: flex;
-    flex-wrap: wrap;
+    flex: 1;
+    min-width: 0;
     margin-left: -.5rem;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.decades .textButton {
+    flex: none;
+    outline-offset: -2px;
 }
 
 /* the line runs along the left side of the albums, with a dot for each year */
@@ -39,7 +48,7 @@
     line-height: 1.25;
 }
 
-.timelineAlbums {
+.timelineItems {
     position: relative;
     display: flex;
     flex-wrap: wrap;
@@ -48,7 +57,7 @@
     border-left: 2px solid var(--line);
 }
 
-.timelineAlbums::before {
+.timelineItems::before {
     content: '';
     position: absolute;
     top: 1.625rem;
@@ -59,7 +68,7 @@
     background-color: var(--accent);
 }
 
-.timelineAlbums .albumCard {
+.timelineItems .itemCard {
     width: 9rem;
 }
 
@@ -71,11 +80,11 @@
     line-height: 1.5rem;
 }
 
-.timelineYear.empty .timelineAlbums {
+.timelineYear.empty .timelineItems {
     padding-block: .25rem;
 }
 
-.timelineYear.empty .timelineAlbums::before {
+.timelineYear.empty .timelineItems::before {
     top: .8125rem;
     left: -.25rem;
     width: .375rem;
@@ -99,7 +108,7 @@
     font-weight: 400;
 }
 
-.timelineYear.picked .timelineAlbums::before {
+.timelineYear.picked .timelineItems::before {
     top: 1.625rem;
     left: -.4375rem;
     width: .75rem;
@@ -137,14 +146,14 @@
         font-size: 1.5rem;
     }
 
-    .timelineAlbums {
+    .timelineItems {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 1.25rem 1rem;
         padding-left: 1.25rem;
     }
 
-    .timelineAlbums .albumCard {
+    .timelineItems .itemCard {
         width: auto;
     }
 

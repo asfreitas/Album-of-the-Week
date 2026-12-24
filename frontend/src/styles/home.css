@@ -7,6 +7,11 @@
     margin-bottom: 5rem;
 }
 
+.weekly.movie {
+    grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+    gap: 9rem;
+}
+
 .sleeve {
     position: relative;
     display: block;
@@ -19,14 +24,16 @@
 
 .sleeve .disc {
     position: absolute;
-    inset: 2%;
-    translate: 36% 0;
+    top: 50%;
+    left: 2%;
+    width: 96%;
+    translate: 36% -50%;
     animation: slideOut .9s .2s cubic-bezier(.2, .8, .2, 1) backwards;
 }
 
 @keyframes slideOut {
     from {
-        translate: 0 0;
+        translate: 0 -50%;
         rotate: -90deg;
     }
 }
@@ -42,13 +49,28 @@
     line-height: 1;
 }
 
-.weeklyArtist {
+.weeklyCreator {
     margin: .75rem 0;
     font-size: 1.375rem;
     line-height: 1.3;
 }
 
-.weekly .button {
+.weeklyRatings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .375rem 1.75rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.weeklyRatings li {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+}
+
+.weekly .button.primary {
     margin-top: 1.75rem;
 }
 
@@ -81,10 +103,16 @@
         grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
         gap: 8rem;
     }
+
+    .weekly.movie {
+        grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+        gap: 7rem;
+    }
 }
 
 @media (max-width: 47.99rem) {
-    .weekly {
+    .weekly,
+    .weekly.movie {
         grid-template-columns: 1fr;
         gap: 1.75rem;
         margin-bottom: 3.5rem;
@@ -92,6 +120,10 @@
 
     .sleeve {
         width: 70%;
+    }
+
+    .movie .sleeve {
+        width: 55%;
     }
 
     .collectionHeader h2 {

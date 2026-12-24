@@ -1,0 +1,7 @@
+.accountPage h1 + p {
+    margin-top: .5rem;
+}
+
+.accountPage h2 {
+    margin: 2.5rem 0 1.25rem;
+}

@@ -1,17 +1,11 @@
-const crypto = require('crypto');
 const db = require('../db');
+const { createToken, hashToken } = require('./helpers/token');
 
 const DURATION = 30 * 24 * 60 * 60 * 1000; // 30 days
 
-// Only hashes are stored, so nobody can log in with what's in the database.
-// The tokens are long and random, so unlike passwords they don't need a slow hash.
-function hashToken(token) {
-    return crypto.createHash('sha256').update(token).digest('hex');
-}
-
 // Returns the token that the browser has to send with each request
 async function create(userId) {
-    const token = crypto.randomBytes(32).toString('base64url');
+    const token = createToken();
     const expires = new Date(Date.now() + DURATION);
 
     await db.query('DELETE FROM sessions WHERE expires_at <= now()');

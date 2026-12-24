@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHeart } from '@fortawesome/free-solid-svg-icons';
 import { useAuth } from '../hooks/useAuth';
@@ -34,10 +35,28 @@ function Track({ track, onLike }) {
     );
 }
 
-export default function TrackList({ tracks, onLike }) {
+export default function TrackList({ album, onSave }) {
+    const { user } = useAuth();
+    const [tracks, setTracks] = useState(album.tracks);
+
+    function setLiked(trackId, liked) {
+        setTracks(current => current.map(track => {
+            if (track.track_id !== trackId) {
+                return track;
+            }
+            const others = track.likes.filter(({ username }) => username !== user.username);
+            return { ...track, likes: liked ? [...others, user] : others };
+        }));
+    }
+
+    function handleLike(trackId, liked) {
+        setLiked(trackId, liked);
+        onSave(`/backend/album/${liked ? 'likeTrack' : 'unlikeTrack'}`, { trackId }, () => setLiked(trackId, !liked));
+    }
+
     return (
         <ol className='tracks'>
-            {tracks.map(track => <Track key={track.track_id} track={track} onLike={onLike} />)}
+            {tracks.map(track => <Track key={track.track_id} track={track} onLike={handleLike} />)}
         </ol>
     );
 }

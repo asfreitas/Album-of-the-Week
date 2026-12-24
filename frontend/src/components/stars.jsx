@@ -39,9 +39,23 @@ export function StarPicker({ value = 0, onChange }) {
     );
 }
 
-// The average of all ratings. Shows nothing when there are none.
+// Who gave how many stars
+export function RatingList({ ratings, className }) {
+    return (
+        <ul className={className}>
+            {ratings.map(rating => (
+                <li key={rating._id}>
+                    <span>{rating.user.username}</span>
+                    <Stars value={rating.rating} />
+                </li>
+            ))}
+        </ul>
+    );
+}
+
+// The average of all ratings. Shows nothing when there are none, or while some are hidden.
 export function Score({ average, count, showCount = false }) {
-    if (!count) {
+    if (!count || average === null) {
         return null;
     }
 

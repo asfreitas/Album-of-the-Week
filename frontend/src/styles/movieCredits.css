@@ -1,0 +1,25 @@
+.movieCredits {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1rem;
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 0 1.5rem 2rem;
+    color: var(--muted);
+    font-size: .875rem;
+}
+
+.movieCredits img {
+    flex: none;
+}
+
+.movieCredits p {
+    margin: 0;
+}
+
+@media (max-width: 47.99rem) {
+    .movieCredits {
+        padding-inline: 1rem;
+    }
+}

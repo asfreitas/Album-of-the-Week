@@ -1,0 +1,25 @@
+.movieDetails > p {
+    max-width: 60ch;
+    margin-bottom: 2rem;
+    font-size: 1.125rem;
+}
+
+.movieDetails dl {
+    margin: 0;
+}
+
+.movieDetails dl > div {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: .875rem 0;
+    border-top: 1px solid var(--line);
+}
+
+.movieDetails dt {
+    color: var(--muted);
+}
+
+.movieDetails dd {
+    margin: 0;
+}

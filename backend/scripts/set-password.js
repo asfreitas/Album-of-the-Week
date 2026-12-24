@@ -25,9 +25,9 @@ function askPassword() {
 }
 
 async function main() {
-    const username = process.argv[2];
+    const name = process.argv[2];
 
-    if (!username) {
+    if (!name) {
         throw new Error('Give a username: npm run set-password -- <username>');
     }
     await db.createTables();
@@ -36,6 +36,8 @@ async function main() {
     if (!password) {
         throw new Error('The password cannot be empty');
     }
+    // so that other capitals don't add a second user
+    const username = (await User.find(name))?.username ?? name;
     await User.setPassword(username, password);
     console.log(`Saved the password of ${username}`);
 }

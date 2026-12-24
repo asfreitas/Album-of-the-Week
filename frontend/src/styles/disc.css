@@ -8,3 +8,10 @@
         conic-gradient(from 30deg, transparent, rgb(255 255 255 / .12) 8%, transparent 18% 50%, rgb(255 255 255 / .12) 58%, transparent 68%),
         repeating-radial-gradient(circle, #0a1512 0 1.2%, #13211d 1.5% 1.8%);
 }
+
+.disc.dvd {
+    background:
+        radial-gradient(circle, var(--background) 0 7%, #c9d6d1 7.5% 9%, #7f938b 9.5% 17%, transparent 17.5%),
+        conic-gradient(from 20deg, #93a59e, #d5dfdb 7%, #a9c4cf 13%, #c3b4cf 19%, #93a59e 27%, #b4c2bc 45%, #93a59e 50%,
+            #d5dfdb 57%, #cfc3a9 63%, #a9cfb9 69%, #93a59e 77%, #b4c2bc 95%, #93a59e);
+}

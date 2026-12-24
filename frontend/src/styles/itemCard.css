@@ -1,32 +1,32 @@
-.albumGrid {
+.itemGrid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(11rem, 42vw), 1fr));
     gap: 2rem 1.5rem;
 }
 
-.albumCard {
+.itemCard {
     display: flex;
     flex-direction: column;
     min-width: 0;
     text-decoration: none;
 }
 
-.albumCard .cover {
+.itemCard .cover {
     margin-bottom: .75rem;
     transition: translate .15s;
 }
 
-.albumCard:hover .cover {
+.itemCard:hover .cover {
     translate: 0 -.25rem;
 }
 
-.albumCard:hover .albumCardTitle {
+.itemCard:hover .itemCardTitle {
     text-decoration: underline;
     text-underline-offset: .2em;
 }
 
-.albumCardTitle,
-.albumCardArtist {
+.itemCardTitle,
+.itemCardCreator {
     display: -webkit-box;
     overflow: hidden;
     -webkit-box-orient: vertical;
@@ -36,17 +36,17 @@
     overflow-wrap: anywhere;
 }
 
-.albumCardTitle {
+.itemCardTitle {
     font-weight: 650;
 }
 
-.albumCardArtist {
+.itemCardCreator {
     -webkit-line-clamp: 1;
     line-clamp: 1;
     margin-top: .125rem;
 }
 
-.albumCardInfo {
+.itemCardInfo {
     display: flex;
     gap: .75rem;
     margin-top: .125rem;
@@ -54,15 +54,22 @@
     font-size: .875rem;
 }
 
+.itemCardRatings {
+    color: var(--muted);
+    font-size: .875rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
 @media (max-width: 47.99rem) {
-    .albumGrid {
+    .itemGrid {
         grid-template-columns: repeat(auto-fill, minmax(min(9rem, 40vw), 1fr));
         gap: 1.5rem 1rem;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .albumCard .cover {
+    .itemCard .cover {
         transition: none;
     }
 }

@@ -17,3 +17,5 @@ services:
         sync: false
       - key: MUSICBRAINZ_CONTACT
         sync: false
+      - key: TMDB_TOKEN
+        sync: false

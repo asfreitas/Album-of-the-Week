@@ -1,15 +1,23 @@
 import { useSearchParams } from 'react-router';
-import AlbumCard from './albumCard';
+import ItemCard from './itemCard';
 import { Empty, LoadError, Loading } from './status';
 import { useApi } from '../hooks/useApi';
 
 import '../styles/search.css';
 
-export default function Search() {
+function SearchError({ kind, error, onRetry }) {
+    // the server has no key for the service that it searches
+    if (error.status === 503) {
+        return <Empty message={`Searching ${kind.plural} isn't set up yet. The README explains which key the server needs.`} />;
+    }
+    return <LoadError onRetry={onRetry}>The search didn&rsquo;t work. {kind.source} may be busy right now.</LoadError>;
+}
+
+export default function Search({ kind }) {
     // the search is in the address, so the results are still there after going back
     const [params, setParams] = useSearchParams();
     const query = params.get('q') ?? '';
-    const { data: albums, error, reload } = useApi(query && '/backend/addNew?q=' + encodeURIComponent(query));
+    const { data: items, error, reload } = useApi(query && kind.api.search(query));
 
     function handleSubmit(event) {
         event.preventDefault();
@@ -22,33 +30,29 @@ export default function Search() {
 
     return (
         <div className='page'>
-            <title>Add an album</title>
-            <h1>Add an album</h1>
+            <title>{`Add ${kind.oneOf}`}</title>
+            <h1>Add {kind.oneOf}</h1>
             <form className='searchForm' role='search' onSubmit={handleSubmit}>
                 {/* the key keeps the text the same as the address when going back */}
                 <input
                     key={query}
                     type='search'
                     name='q'
-                    aria-label='Album or artist'
-                    placeholder='Album or artist'
+                    aria-label={kind.searchPlaceholder}
+                    placeholder={kind.searchPlaceholder}
                     defaultValue={query}
                     autoFocus={!query}
                     required
                 />
                 <button className='button primary'>Search</button>
             </form>
-            {query && !albums && !error && <Loading>Searching MusicBrainz</Loading>}
-            {error && (
-                <LoadError onRetry={reload}>The search didn&rsquo;t work. MusicBrainz may be busy right now.</LoadError>
-            )}
-            {albums?.length === 0 && (
-                <Empty message={`Nothing found for “${query}”. Check the spelling, or try only the album title.`} />
-            )}
-            {albums?.length > 0 && (
-                <div className='albumGrid'>
-                    {albums.map(album => (
-                        <AlbumCard key={album.album_id} album={album} to='/addalbum' state={{ album }} />
+            {query && !items && !error && <Loading>Searching {kind.source}</Loading>}
+            {error && <SearchError kind={kind} error={error} onRetry={reload} />}
+            {items?.length === 0 && <Empty message={`Nothing found for “${query}”. ${kind.searchTip}`} />}
+            {items?.length > 0 && (
+                <div className='itemGrid'>
+                    {items.map(item => (
+                        <ItemCard key={item[kind.idField]} kind={kind} item={item} to={kind.paths.add} state={{ item }} />
                     ))}
                 </div>
             )}

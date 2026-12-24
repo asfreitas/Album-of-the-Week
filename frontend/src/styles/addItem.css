@@ -1,11 +1,15 @@
-.addAlbum {
+.addItem {
     display: grid;
     grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
     align-items: start;
     gap: 4rem;
 }
 
-.addAlbum .metaList {
+.addItem.movie {
+    grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+}
+
+.addItem .metaList {
     margin: .75rem 0 2rem;
 }
 
@@ -30,12 +34,13 @@
 }
 
 @media (max-width: 47.99rem) {
-    .addAlbum {
+    .addItem,
+    .addItem.movie {
         grid-template-columns: 1fr;
         gap: 1.5rem;
     }
 
-    .addAlbum .cover {
+    .addItem .cover {
         max-width: 14rem;
     }
 }
