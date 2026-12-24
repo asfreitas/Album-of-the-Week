@@ -41,21 +41,9 @@ The app runs on [Render](https://render.com) with a database from [Neon](https:/
 
 1. Create a project on Neon and copy its connection string.
 2. Put the connection string in `backend/.env` as `DATABASE_URL`.
-3. If there is data in MongoDB, [move it](#moving-existing-data-from-mongodb) now, while the new database is still empty. Otherwise add everyone with `npm run add-users -- <username> <username>`.
+3. Add everyone with `npm run add-users -- <username> <username>`.
 4. On Render, choose New > Blueprint and select this repository. It reads `render.yaml` and asks for `DATABASE_URL`, `MUSICBRAINZ_CONTACT` and `TMDB_TOKEN`. Variables that are added to `render.yaml` later have to be filled in under Environment.
 
 Render deploys again after each push to `main`. The app sleeps after 15 minutes without visitors, and then takes about a minute to wake up.
 
 To add friends later or make a reset link, run `add-users` or `reset-link` on your own computer. They use the same database.
-
-### Moving existing data from MongoDB
-
-Set both `MONGO_URI` and `DATABASE_URL` in `backend/.env` and run `npm run migrate` in `backend`. It needs an empty database, only reads from MongoDB, and lists anything it couldn't copy. Passwords are hashed as they are copied and keep working.
-
-### Replacing Spotify covers
-
-Albums that were added through Spotify still have a Spotify cover after moving them. To link them to MusicBrainz and get new covers, run this in `backend`:
-
-1. `npm run relink -- --dry-run` shows what would change.
-2. `npm run relink` saves it.
-3. `npm run relink -- <album_id> <musicbrainz_id>` links an album that had no clear match. The MusicBrainz id is in the address of its release group page.

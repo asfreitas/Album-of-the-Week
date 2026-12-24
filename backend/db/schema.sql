@@ -44,8 +44,7 @@ CREATE TABLE IF NOT EXISTS albums (
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- MusicBrainz release group. Albums that were added through Spotify kept their Spotify id
--- as album_id, and are linked to MusicBrainz by scripts/relink-albums.js
+-- MusicBrainz release group, the same as album_id for albums that are added through the site
 ALTER TABLE albums ADD COLUMN IF NOT EXISTS musicbrainz_id TEXT;
 
 CREATE UNIQUE INDEX IF NOT EXISTS albums_musicbrainz_idx ON albums (musicbrainz_id);

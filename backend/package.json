@@ -8,8 +8,6 @@
     "dev": "node --watch server.js",
     "client": "npm start --prefix client",
     "test": "node --test test/*.test.js",
-    "migrate": "node scripts/migrate-from-mongo.js",
-    "relink": "node scripts/relink-albums.js",
     "add-users": "node scripts/add-users.js",
     "set-password": "node scripts/set-password.js",
     "reset-link": "node scripts/reset-link.js"
@@ -18,13 +16,14 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@neon/config": "^1.19.0",
+    "@neon/env": "^2.1.32",
     "dotenv": "^8.2.0",
     "express": "^4.22.3",
     "pg": "^8.23.1"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",
-    "@electric-sql/pglite-socket": "^0.3.5",
-    "mongodb": "^8.0.0"
+    "@electric-sql/pglite-socket": "^0.3.5"
   }
 }

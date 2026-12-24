@@ -6,7 +6,7 @@ const COVER_URL = 'https://coverartarchive.org/release-group/';
 
 const config = {
     delay: 1100, // MusicBrainz allows one request per second
-    attempts: 12 // about 14 seconds, the relink script waits longer
+    attempts: 12 // about 14 seconds
 };
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -95,16 +95,9 @@ function toSearchResult(group) {
         id: group.id,
         title: group.title,
         artist: toArtist(group['artist-credit']),
-        artistNames: group['artist-credit'].flatMap(credit => [credit.name, credit.artist.name]),
         year: getYear(group['first-release-date']),
-        isStudioAlbum: group['primary-type'] === 'Album' && !group['secondary-types']?.length,
         cover: getCoverUrl(group.id)
     };
-}
-
-async function searchGroups(query, limit) {
-    const data = await get('release-group', { query, limit });
-    return (data?.['release-groups'] || []).filter(group => group['artist-credit']?.length).map(toSearchResult);
 }
 
 // Finds albums and EPs where every word is in the title or artist name
@@ -116,14 +109,10 @@ async function search(text) {
     }
     const matches = words.map(word => `(releasegroup:${quote(word)} OR artist:${quote(word)})`);
 
-    return searchGroups(
-        [...matches, '(primarytype:album OR primarytype:ep)', 'status:official'].join(' AND '),
-        24
-    );
-}
+    const query = [...matches, '(primarytype:album OR primarytype:ep)', 'status:official'].join(' AND ');
+    const data = await get('release-group', { query, limit: 24 });
 
-function searchByTitle(title, artist) {
-    return searchGroups(`releasegroup:${quote(title)} AND artist:${quote(artist)}`, 25);
+    return (data?.['release-groups'] || []).filter(group => group['artist-credit']?.length).map(toSearchResult);
 }
 
 const VIDEO = /dvd|blu-ray|vhs|video/i;
@@ -178,4 +167,4 @@ async function getAlbum(id) {
     };
 }
 
-module.exports = { config, search, searchByTitle, getAlbum, findCover };
+module.exports = { config, search, getAlbum };
