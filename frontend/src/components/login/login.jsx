@@ -6,7 +6,7 @@ import Col from 'react-bootstrap/Col';
 import Form from 'react-bootstrap/Form';
 import Row from 'react-bootstrap/Row';
 import { API_URL } from '../../config';
-import { getData } from '../../helpers/fetch';
+import { postData } from '../../helpers/fetch';
 
 import '../../styles/header.css';
 
@@ -17,26 +17,42 @@ export default function Login() {
     async function handleSubmit(event) {
         event.preventDefault();
         const form = new FormData(event.currentTarget);
-        const user = await getData(API_URL + '/backend/users/login', {
-            username: form.get('username'),
-            password: form.get('password')
-        });
 
-        if (user) {
+        try {
+            const user = await postData(API_URL + '/backend/users/login', undefined, {
+                username: form.get('username'),
+                password: form.get('password')
+            });
             setCookie('user', user, { path: '/' });
             setCookie('loggedin', true, { path: '/' });
+            setWrongLogin(false);
         }
-        setWrongLogin(!user);
+        catch (error) {
+            console.error(error);
+            setWrongLogin(true);
+        }
     }
 
     return (
         <Form onSubmit={handleSubmit}>
             <Row>
                 <Col>
-                    <Form.Control type='text' placeholder='username' aria-label='username' name='username' />
+                    <Form.Control
+                        type='text'
+                        placeholder='username'
+                        aria-label='username'
+                        name='username'
+                        autoComplete='username'
+                    />
                 </Col>
                 <Col>
-                    <Form.Control type='text' placeholder='password' aria-label='password' name='password' />
+                    <Form.Control
+                        type='password'
+                        placeholder='password'
+                        aria-label='password'
+                        name='password'
+                        autoComplete='current-password'
+                    />
                 </Col>
                 <Col>
                     <Button variant='primary' type='submit'>

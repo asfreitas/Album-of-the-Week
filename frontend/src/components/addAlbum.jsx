@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
-import { useCookies } from 'react-cookie';
+import Alert from 'react-bootstrap/Alert';
 import Form from 'react-bootstrap/Form';
 import Button from 'react-bootstrap/Button';
 import Album from './albums/albumtile';
 import { API_URL } from '../config';
-import { insertAlbum } from '../helpers/albumHelper';
+import { postData } from '../helpers/fetch';
 import { useApi } from '../hooks/useApi';
 import { useCurrentUser } from '../hooks/useCurrentUser';
 
@@ -15,11 +15,11 @@ import '../styles/addalbum.css';
 function AddAlbumForm({ album }) {
     const navigate = useNavigate();
     const currentUser = useCurrentUser();
-    const [cookies] = useCookies(['token']);
     const users = useApi('/backend/users/getUsernames');
     const [selectedName, setSelectedName] = useState();
     const [isAlbumOfTheWeek, setIsAlbumOfTheWeek] = useState(false);
-    const [date] = useState(() => new Date());
+    const [saving, setSaving] = useState(false);
+    const [failed, setFailed] = useState(false);
 
     if (!users) {
         return null;
@@ -29,14 +29,23 @@ function AddAlbumForm({ album }) {
 
     async function handleSubmit(event) {
         event.preventDefault();
-        await insertAlbum(API_URL + '/backend/album/add', cookies.token, {
-            ...album,
-            user: name,
-            isAlbumOfTheWeek,
-            date,
-            currentuser: currentUser
-        });
-        navigate(`/albums/${album.album_id}`, { replace: true });
+        setSaving(true);
+        setFailed(false);
+
+        try {
+            const saved = await postData(API_URL + '/backend/album/add', undefined, {
+                album_id: album.album_id,
+                user: name,
+                isAlbumOfTheWeek,
+                currentuser: currentUser
+            });
+            navigate(`/albums/${saved.album_id}`, { replace: true });
+        }
+        catch (error) {
+            console.error(error);
+            setFailed(true);
+            setSaving(false);
+        }
     }
 
     return (
@@ -61,9 +70,14 @@ function AddAlbumForm({ album }) {
                 checked={isAlbumOfTheWeek}
                 onChange={event => setIsAlbumOfTheWeek(event.target.checked)}
             />
-            <Button variant='primary' type='submit'>
-                Submit
+            <Button variant='primary' type='submit' disabled={saving}>
+                {saving ? 'Adding...' : 'Submit'}
             </Button>
+            {failed && (
+                <Alert variant='danger' className='mt-3'>
+                    {currentUser ? 'The album could not be added, please try again' : 'You need to log in to add albums'}
+                </Alert>
+            )}
         </Form>
     );
 }

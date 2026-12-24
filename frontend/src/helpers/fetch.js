@@ -1,10 +1,16 @@
 const jsonHeaders = { 'Content-Type': 'application/json' };
 
-// Returns undefined if the request fails or the response isn't JSON
+async function readJson(response) {
+    if (!response.ok) {
+        throw new Error(`${response.url} answered with status ${response.status}`);
+    }
+    return response.json();
+}
+
+// Returns undefined if the request fails
 export async function getData(url, headers) {
     try {
-        const response = await fetch(url, { headers });
-        return await response.json();
+        return await readJson(await fetch(url, { headers }));
     }
     catch (error) {
         console.error(error);
@@ -17,11 +23,7 @@ async function sendData(method, url, headers, body) {
         headers: { ...headers, ...jsonHeaders },
         body: JSON.stringify(body)
     });
-
-    // the backend answers 501 after adding an album (needs to be fixed there)
-    if (response.status !== 501) {
-        return response.json();
-    }
+    return readJson(response);
 }
 
 export function postData(url, headers, body) {

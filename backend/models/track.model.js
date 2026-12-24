@@ -1,51 +1,17 @@
-const mongoose = require('mongoose');
+const db = require('../db');
 
-const trackSchema = mongoose.Schema({
-    track_id: String,
-    name: String,
-    length: Number,
-    likes: {
-        type: [mongoose.Schema.Types.ObjectId],
-        ref: 'User'
-    },
-});
-class Tracks {
-    static getTracksById() {
-        return this.find();
+// Returns false if the user doesn't exist. Liking a track twice has no effect.
+async function likeTrack(username, trackId) {
+    const { rows: [user] } = await db.query('SELECT id FROM users WHERE username = $1', [username]);
+
+    if (!user) {
+        return false;
     }
-    static addTracks(request) {
-        const tracks = request.tracks.items;
-        const album_id = request.id;
-        tracks.forEach(track => {
-            const data = {
-                track_id: track.id,
-                name: track.name,
-                length: track.duration_ms
-    
-            };
-            const newTrack = this.create(data);
-            return newTrack;
-        });
-    }
+    await db.query(
+        'INSERT INTO track_likes (track_id, user_id) VALUES ($1, $2) ON CONFLICT (track_id, user_id) DO NOTHING',
+        [trackId, user.id]
+    );
+    return true;
 }
-/*
-trackSchema.statics.addTracks = function(request) {
-    const tracks = request.tracks.items;
-    const album_id = request.id;
-    tracks.forEach(track => {
-        const data = {
-            track_id: track.id,
-            name: track.name,
-            length: track.duration_ms
 
-        };
-        const newTrack = new Track(data);
-        newTrack.save();
-    });
-}
-*/
-
-trackSchema.loadClass(Tracks);
-const Track = mongoose.model('Track', trackSchema);
-
-module.exports = Track;
+module.exports = { likeTrack };

@@ -1,6 +1,6 @@
 # Album-of-the-Week
 
-`Album-of-the-Week` is a a small `MERN` app for my friends and I to use for cataloging and rating albums that we listen to weekly and discuss. It utilizes the Spotify API to add album data to the database.
+`Album-of-the-Week` is a a small `React`, `Express` and `CockroachDB` app for my friends and I to use for cataloging and rating albums that we listen to weekly and discuss. It uses [MusicBrainz](https://musicbrainz.org) for album data and the [Cover Art Archive](https://coverartarchive.org) for covers.
 
 It is hosted at http://weekly-album.herokuapp.com but may take some time to wake up after sleeping.
 
@@ -13,3 +13,25 @@ Here are some `screenshots` of it in action:
 `Album-of-the-Week` also looks and works great on mobile:
 
 ![Mobile](https://i.imgur.com/ZDceEgs.jpg)
+
+## Setup
+
+Needs Node 22.22 or newer and a CockroachDB database.
+
+1. Run `npm install` in both `frontend` and `backend`.
+2. Copy `backend/.env.example` to `backend/.env` and fill in the CockroachDB connection string and a contact address for MusicBrainz.
+3. Run `npm run build` in `frontend`, then `npm start` in `backend`. The tables are created on the first start.
+
+`npm test` in `backend` runs the tests on an in-memory database, so it needs no setup.
+
+### Moving existing data from MongoDB
+
+Set both `MONGO_URI` and `DATABASE_URL` in `backend/.env` and run `npm run migrate` in `backend`. It needs an empty CockroachDB database, only reads from MongoDB, and lists anything it couldn't copy. Passwords are hashed as they are copied and keep working.
+
+### Replacing Spotify covers
+
+Albums that were added through Spotify still have a Spotify cover after moving them. To link them to MusicBrainz and get new covers, run this in `backend`:
+
+1. `npm run relink -- --dry-run` shows what would change.
+2. `npm run relink` saves it.
+3. `npm run relink -- <album_id> <musicbrainz_id>` links an album that had no clear match. The MusicBrainz id is in the address of its release group page.

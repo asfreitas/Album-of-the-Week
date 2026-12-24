@@ -1,121 +1,80 @@
 const router = require('express').Router();
-const helpers = require('./helpers/albumsHelper');
-const fetch = require ('./helpers/fetch');
+const asyncHandler = require('./helpers/asyncHandler');
 const Album = require('../models/album.model');
-const User = require('../models/user.model');
-const Artist = require('../models/artist.model');
-const Track = require ('../models/track.model');
-const TokenGenerator = require('./helpers/tokens/token');
+const Track = require('../models/track.model');
+const musicbrainz = require('../services/musicbrainz');
 
-const tokenGenerator = new TokenGenerator();
+const MUSICBRAINZ_ID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i;
 
-async function getWeeklyAlbum(req, res, next) {
-    if(req.query.year) {
-        res.locals.year = Number(req.query.year);
+function sendAlbum(res, album) {
+    if (!album) {
+        return res.status(404).json({ error: 'Album not found' });
     }
-    else {
-        const album = await Album.findByIsAlbumOfTheWeek();
-        res.locals.album = album;
-        res.locals.year = album.releaseDate;
-    }
-    next();
+    res.json(album);
 }
 
+router.get('/getWeeklyAlbum', asyncHandler(async (req, res) => {
+    sendAlbum(res, await Album.getWeekly());
+}));
 
-router.route('/getWeeklyAlbum').get(getWeeklyAlbum, async function(req,res) {
-    res.json(res.locals.album);
+router.post('/likeTrack', asyncHandler(async (req, res) => {
+    const { user, trackId } = req.body;
 
-});
-
-router.route('/likeTrack').post(async function(req, res) {
-    // get user id tied to like
-    let username = req.body.user;
-    // check if the user is allowed to like tracks
-    if (username === 'guest') {
-        return;
+    if (!user || user === 'guest') {
+        return res.status(403).json({ error: 'You need to log in to like tracks' });
     }
-    const user = await User.findOne({
-        username: username
+    if (!await Track.likeTrack(user, trackId)) {
+        return res.status(404).json({ error: 'User not found' });
+    }
+    res.json({ liked: true });
+}));
+
+router.get('/', asyncHandler(async (req, res) => {
+    res.json(await Album.getAll());
+}));
+
+router.get('/getYears', asyncHandler(async (req, res) => {
+    res.json(await Album.getReleaseYears());
+}));
+
+// uses the year of the weekly album when no year is given
+router.get('/year', asyncHandler(async (req, res) => {
+    const year = Number(req.query.year || (await Album.getWeekly())?.releaseDate);
+
+    res.json(Number.isInteger(year) ? await Album.getByYear(year) : []);
+}));
+
+router.post('/add', asyncHandler(async (req, res) => {
+    const { album_id, user, isAlbumOfTheWeek, currentuser } = req.body;
+
+    if (!currentuser || currentuser.username === 'guest') {
+        return res.status(403).json({ error: 'You need to log in to add albums' });
+    }
+
+    if (!MUSICBRAINZ_ID.test(album_id)) {
+        return res.status(400).json({ error: 'Invalid album id' });
+    }
+
+    const album = await musicbrainz.getAlbum(album_id);
+
+    if (!album) {
+        return res.status(404).json({ error: 'MusicBrainz has no album or no tracks for this id' });
+    }
+
+    const savedId = await Album.addAlbum({
+        album,
+        username: user,
+        isAlbumOfTheWeek: String(isAlbumOfTheWeek) === 'true'
     });
-    // add user to likes array
-    const trackId = req.body['trackId'];
-    const filter = {track_id: trackId};
-    const update = {likes: user._id}
-    const track = await Track.findOne(filter);
-    track.likes.addToSet(user._id);
-    track.save();
-    
-});
 
-router.route('/').get((req, res) => {
-    // don't display tracks when displaying all albums
-    Album.find({}, {tracks:0})
-    .populate('artist')
-    .then(albums => {
-        res.json(albums);
-    })
-    .catch(err => res.status(400).json('Error: ' + err));
-});
-
-
-router.route('/getYears').get(async function(req,res) {
-    const dates = await Album.getReleaseDates();
-    res.send(dates);
-});
-
-router.route('/year').get(getWeeklyAlbum, async function(req,res) {
-    const year = res.locals.year;
-    const album = await Album.findByYear(year);
-    res.send(album);
-});
-
-router.route('/add').post(async function(req, res, next){
-
-    if(!req.body.currentuser || req.body.currentuser.username === 'guest') {
-        return;
+    if (!savedId) {
+        return res.status(404).json({ error: 'User not found' });
     }
-    const token = tokenGenerator.getToken();
-    let album = helpers.setupAlbum(req.body);
-    let album_id = album['album_id'];
+    res.status(201).json({ album_id: savedId });
+}));
 
-
-    const headers =  {
-        'Authorization': 'Bearer ' + token
-    };
-    const url = 'https://api.spotify.com/v1/albums/' + album_id;
-    const request = await fetch.getData(url, headers, undefined, 'GET');
-    const artist = await helpers.getArtistInfo(token, req.body.artist_id.id);
-
-    // create or update artist name 
-
-    const isWeeklyAlbum = album['isAlbumOfTheWeek']
-    if(isWeeklyAlbum) {
-        const filter = {isAlbumOfTheWeek: true};
-        const oldWeeklyAlbum = await Album.getAlbum(filter);
-        if(oldWeeklyAlbum)
-        {
-            oldWeeklyAlbum.isAlbumOfTheWeek = false;
-            oldWeeklyAlbum.save();
-        }
-    }
-    const albumInfo = {
-        isAlbumOfTheWeek: JSON.parse(isWeeklyAlbum),
-     }
-    const user = await User.findOne({
-        username: album['user']
-    });
-    await Album.addAlbum(request,album.date, isWeeklyAlbum, user._id);
-    await Track.addTracks(request);
-    await Artist.addArtist(artist, album_id);
-    res.sendStatus(501);
-});
-
-router.route('/:albumId').get(async function(req, res) {
-    const albumId = req.params['albumId'];
-    const filter = {album_id: albumId};
-    
-    const album = await Album.findById(filter);
-    res.json(album);
-});
+router.get('/:albumId', asyncHandler(async (req, res) => {
+    sendAlbum(res, await Album.getById(req.params.albumId));
+}));
 
 module.exports = router;

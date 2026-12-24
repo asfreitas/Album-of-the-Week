@@ -1,25 +1,35 @@
 import { useState } from 'react';
-import { useCookies } from 'react-cookie';
 import Button from 'react-bootstrap/Button';
 import CardGroup from 'react-bootstrap/CardGroup';
 import Form from 'react-bootstrap/Form';
 import SelectableAlbum from './albums/selAlbum';
 import { API_URL } from '../config';
-import { generateAlbum, getAlbums } from '../helpers/searchHelper';
+import { getData } from '../helpers/fetch';
 
 import './albums/styles/album.css';
 import '../styles/search.css';
 
 export default function Search() {
-    const [cookies] = useCookies(['token']);
     const [searchQuery, setSearchQuery] = useState('');
     const [albums, setAlbums] = useState([]);
+    const [searching, setSearching] = useState(false);
+    const [message, setMessage] = useState('');
 
     async function handleSubmit(event) {
         event.preventDefault();
-        const url = API_URL + '/backend/addNew?q=' + searchQuery;
-        const results = await getAlbums(url, cookies.token);
-        setAlbums(results ? generateAlbum(results) : []);
+        setSearching(true);
+        setMessage('');
+
+        const results = await getData(API_URL + '/backend/addNew?q=' + encodeURIComponent(searchQuery));
+
+        setAlbums(results ?? []);
+        setSearching(false);
+        if (!results) {
+            setMessage('The search failed, please try again');
+        }
+        else if (results.length === 0) {
+            setMessage('No albums found');
+        }
     }
 
     return (
@@ -33,9 +43,10 @@ export default function Search() {
                     value={searchQuery}
                     onChange={event => setSearchQuery(event.target.value)}
                 />
-                <Button variant='primary' type='submit'>
-                    Submit
+                <Button variant='primary' type='submit' disabled={searching}>
+                    {searching ? 'Searching...' : 'Submit'}
                 </Button>
+                {message && <p className='text-light mt-3' role='status'>{message}</p>}
             </Form>
             <CardGroup className='AlbumGrid justify-content-start'>
                 {albums.map(album => (

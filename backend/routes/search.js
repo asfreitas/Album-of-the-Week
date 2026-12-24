@@ -1,39 +1,18 @@
 const router = require('express').Router();
-const fetch = require('./helpers/fetch');
-const TokenGenerator = require('./helpers/tokens/token');
+const asyncHandler = require('./helpers/asyncHandler');
+const musicbrainz = require('../services/musicbrainz');
 
-// check for reusable token and create new one if necessary
-
-const tokenGenerator = new TokenGenerator();
 // search for albums
-function searchSpotify(token, query) {
-    const authorize = "Bearer " + token;
+router.get('/', asyncHandler(async (req, res) => {
+    const results = await musicbrainz.search(String(req.query.q || ''));
 
-    const headers =  {
-        'Authorization': authorize,
-        'Content-Type': 'application/json'
-    };
-    const url = 'https://api.spotify.com/v1/search?';
-    let searchQuery = url + 'q=' + query + '&type=album';
-    let body = fetch.getData(searchQuery, headers, undefined, 'GET')
-
-    return body;
-}
-
-
-router.route('/').get(async function(req, res, next){
-    const token = tokenGenerator.getToken();
-
-    const query = req.query.q;
-
-    try {
-        let albums = await searchSpotify(token, query);
-        const fullAlbum = [albums.albums.items];
-        res.send(fullAlbum);
-    }
-    catch(error) { 
-        console.log("The error is: " + error);
-    }
-});
+    res.json(results.map(({ id, title, artist, year, cover }) => ({
+        album_id: id,
+        title,
+        artist,
+        releaseDate: year && String(year),
+        cover
+    })));
+}));
 
 module.exports = router;

@@ -1,45 +1,24 @@
-const mongoose = require('mongoose');
-const Album = require('./album.model');
-const User = require('./user.model');
-const ratingSchema = mongoose.Schema({
-    user: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'User'
-    },
-    album: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'Album'
-    },
-    rating: {
-        type: Number,
-        default:0
-    }
-});
+const db = require('../db');
 
-
-ratingSchema.statics.addRating = async function(username, album, rating) {
-    const albumName = await Album.findOne({album_id: album});
-    const userName = await User.findOne({username: username});
-    const albumId = albumName._id;
-    const userId = userName._id;
-
-    // do the update
-    const oldRating = {album: albumId, user:userId};
-    const update = {rating: rating};
-    const updateRating = await Rating.findOneAndUpdate(oldRating, update, {
-        new: true,
-        upsert: true
-    }).exec();
-    albumName.ratings.addToSet(updateRating._id);
-    albumName.save();
-};
-ratingSchema.statics.updateRating = async function(newRating, _id) {
-    console.log(_id);
-    const getRating = await Rating.findById(mongoose.Types.ObjectId(_id)).exec();
-    getRating.rating = newRating;
-    getRating.save();
+// Adds the user's rating for an album, or replaces their earlier one.
+// Returns undefined if the user doesn't exist.
+async function addRating(username, albumId, rating) {
+    const { rows } = await db.query(
+        `INSERT INTO ratings (album_id, user_id, rating)
+         SELECT $1::TEXT, id, $3::INT4 FROM users WHERE username = $2
+         ON CONFLICT (album_id, user_id) DO UPDATE SET rating = excluded.rating
+         RETURNING id AS "_id", rating`,
+        [albumId, username, rating]
+    );
+    return rows[0];
 }
 
-const Rating = mongoose.model('Rating', ratingSchema);
+async function updateRating(rating, id) {
+    const { rows } = await db.query(
+        'UPDATE ratings SET rating = $1 WHERE id = $2 RETURNING id AS "_id", rating',
+        [rating, id]
+    );
+    return rows[0];
+}
 
-module.exports = Rating;
+module.exports = { addRating, updateRating };

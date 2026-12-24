@@ -1,25 +1,33 @@
 const router = require('express').Router();
-let User = require('../models/user.model');
+const asyncHandler = require('./helpers/asyncHandler');
+const User = require('../models/user.model');
 
-router.route('/login').get(async function(req, res) {
-    const filter = {username: req.headers.username, password: req.headers.password}
-    const user = await User.findOne(filter, 'username').exec();
-    res.send(user);
+function hasCredentials({ username, password }) {
+    return [username, password].every(value => typeof value === 'string' && value !== '');
+}
 
-});
+router.post('/login', asyncHandler(async (req, res) => {
+    const { username, password } = req.body;
+    const user = hasCredentials(req.body) ? await User.login(username, password) : null;
 
-router.route('/getUsernames').get(async function(req, res) {
-    const users = await User.find(undefined, 'username').exec();
-    res.send(users);
+    if (!user) {
+        return res.status(401).json({ error: 'Invalid username or password' });
+    }
+    res.json(user);
+}));
 
-});
-router.route('/add').post((req, res) => {
-    const username = req.body.username;
-    const password = req.body.password;
-    const newUser = new User({username, password});
+router.get('/getUsernames', asyncHandler(async (req, res) => {
+    res.json(await User.getUsernames());
+}));
 
-    newUser.save()
-    .then(() => res.json('User added!'));
-});
+router.post('/add', asyncHandler(async (req, res) => {
+    const { username, password } = req.body;
+
+    if (!hasCredentials(req.body)) {
+        return res.status(400).json({ error: 'A username and password are required' });
+    }
+    await User.addUser(username, password);
+    res.json('User added!');
+}));
 
 module.exports = router;
