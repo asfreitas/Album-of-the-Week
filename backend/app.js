@@ -11,7 +11,7 @@ const ratingsRouter = require('./routes/ratings');
 const app = express();
 const frontend = path.join(__dirname, '../frontend/build');
 
-app.set('trust proxy', 1); // hosts like Heroku handle https in front of the app
+app.set('trust proxy', 1); // hosts like Render handle https in front of the app
 app.use(express.json()); // support json encoded bodies
 app.use(express.urlencoded({ extended: true })); // support encoded bodies
 

@@ -1,4 +1,4 @@
-// Copies all data from MongoDB to CockroachDB. MongoDB is only read, never changed.
+// Copies all data from MongoDB to the SQL database. MongoDB is only read, never changed.
 // Usage: set MONGO_URI and DATABASE_URL in backend/.env, then run "npm run migrate"
 require('dotenv').config();
 
@@ -227,7 +227,7 @@ async function main() {
 
     const { counts, warnings } = await migrate(docs);
     warnings.forEach(warning => console.warn('- ' + warning));
-    console.log('Saved to CockroachDB:');
+    console.log('Saved to the new database:');
     console.table(counts);
 }
 

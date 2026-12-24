@@ -6,7 +6,7 @@ import { postData } from '../helpers/fetch';
 import { useApi } from '../hooks/useApi';
 import { useAuth } from '../hooks/useAuth';
 
-import '../styles/addAlbum.css';
+import '../styles/addalbum.css';
 
 function AddAlbumForm({ album }) {
     const navigate = useNavigate();

@@ -1,5 +1,5 @@
 -- Runs on every start, so each statement has to be safe to repeat.
--- Only uses SQL that works on both CockroachDB and Postgres (the tests run on PGlite).
+-- Only uses SQL that works on both Postgres and CockroachDB (the tests run on PGlite).
 
 CREATE TABLE IF NOT EXISTS users (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

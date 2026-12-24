@@ -1,0 +1,19 @@
+# Sets up the app on Render's free plan: https://render.com/docs/blueprint-spec
+# The database isn't on Render, because its free databases expire after 30 days.
+services:
+  - type: web
+    name: album-of-the-week
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: npm ci --prefix frontend && npm run build --prefix frontend && npm ci --omit=dev --prefix backend
+    startCommand: npm start --prefix backend
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: 26.15.1
+      # Render asks for these, so they don't end up in the repository
+      - key: DATABASE_URL
+        sync: false
+      - key: MUSICBRAINZ_CONTACT
+        sync: false

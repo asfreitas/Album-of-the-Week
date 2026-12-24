@@ -1,4 +1,3 @@
-//nodemon -r dotenv/config server.js
 require('dotenv').config();
 
 const app = require('./app');
@@ -8,7 +7,7 @@ const port = process.env.PORT || 80;
 
 async function start() {
     await db.createTables();
-    console.log('Connected to CockroachDB');
+    console.log('Connected to the database');
 
     app.listen(port, () => {
         console.log(`Server is running on port: ${port}`);

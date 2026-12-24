@@ -5,7 +5,7 @@ const { Pool } = require('pg');
 require('dotenv').config();
 
 if (!process.env.DATABASE_URL) {
-    throw new Error('DATABASE_URL is not set. Add your CockroachDB connection string to backend/.env');
+    throw new Error('DATABASE_URL is not set. Add your database connection string to backend/.env');
 }
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
@@ -20,7 +20,7 @@ function query(text, params) {
 const SERIALIZATION_FAILURE = '40001';
 const MAX_ATTEMPTS = 5;
 
-// Runs work(client) in a transaction. CockroachDB can ask for a transaction to be
+// Runs work(client) in a transaction. The database can ask for a transaction to be
 // retried when it conflicts with another one, so work may be called more than once.
 async function transaction(work) {
     const client = await pool.connect();

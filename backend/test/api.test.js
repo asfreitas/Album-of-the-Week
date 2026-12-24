@@ -369,7 +369,7 @@ test('MusicBrainz is asked again when it is busy', async t => {
     fake.busy = 0;
 });
 
-test('transactions are retried when CockroachDB asks for it, and rolled back on errors', async () => {
+test('transactions are retried when the database asks for it, and rolled back on errors', async () => {
     const insert = client => client.query(`INSERT INTO artists (artist_id, name) VALUES ('retry', 'Retry')`);
     const count = async () => (await database.db.query(`SELECT 1 FROM artists WHERE artist_id = 'retry'`)).rows.length;
     let attempts = 0;

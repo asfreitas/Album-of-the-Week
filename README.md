@@ -1,6 +1,6 @@
 # Album-of-the-Week
 
-`Album-of-the-Week` is a a small `React`, `Express` and `CockroachDB` app for my friends and I to use for cataloging and rating albums that we listen to weekly and discuss. It uses [MusicBrainz](https://musicbrainz.org) for album data and the [Cover Art Archive](https://coverartarchive.org) for covers.
+`Album-of-the-Week` is a small `React`, `Express` and `Postgres` app for my friends and I to use for cataloging and rating albums that we listen to weekly and discuss. It uses [MusicBrainz](https://musicbrainz.org) for album data and the [Cover Art Archive](https://coverartarchive.org) for covers.
 
 It is hosted at http://weekly-album.herokuapp.com but may take some time to wake up after sleeping.
 
@@ -16,10 +16,10 @@ Here are some `screenshots` of it in action:
 
 ## Setup
 
-Needs Node 22.22 or newer and a CockroachDB database.
+Needs Node 22.22 or newer and a Postgres database, for example a free one from [Neon](https://neon.com). CockroachDB works too.
 
 1. Run `npm install` in both `frontend` and `backend`.
-2. Copy `backend/.env.example` to `backend/.env` and fill in the CockroachDB connection string and a contact address for MusicBrainz.
+2. Copy `backend/.env.example` to `backend/.env` and fill in the connection string of the database and a contact address for MusicBrainz.
 3. Run `npm run set-password -- <username>` in `backend` to add yourself. Everything needs a login, so repeat this for each friend.
 4. Run `npm run build` in `frontend`, then `npm start` in `backend`.
 
@@ -29,9 +29,22 @@ While working on the frontend, run `npm start` in `frontend` next to the backend
 
 `npm test` in `backend` runs the tests on an in-memory database, so it needs no setup.
 
+## Hosting for free
+
+The app runs on [Render](https://render.com) with a database from [Neon](https://neon.com). Neither needs a credit card for this.
+
+1. Create a project on Neon and copy its connection string.
+2. Put the connection string in `backend/.env` as `DATABASE_URL`.
+3. If there is data in MongoDB, [move it](#moving-existing-data-from-mongodb) now, while the new database is still empty. Otherwise add yourself with `npm run set-password -- <username>`.
+4. On Render, choose New > Blueprint and select this repository. It reads `render.yaml` and asks for `DATABASE_URL` and `MUSICBRAINZ_CONTACT`.
+
+Render deploys again after each push to `main`. The app sleeps after 15 minutes without visitors, and then takes about a minute to wake up.
+
+To add friends later, run `set-password` on your own computer. It uses the same database.
+
 ### Moving existing data from MongoDB
 
-Set both `MONGO_URI` and `DATABASE_URL` in `backend/.env` and run `npm run migrate` in `backend`. It needs an empty CockroachDB database, only reads from MongoDB, and lists anything it couldn't copy. Passwords are hashed as they are copied and keep working.
+Set both `MONGO_URI` and `DATABASE_URL` in `backend/.env` and run `npm run migrate` in `backend`. It needs an empty database, only reads from MongoDB, and lists anything it couldn't copy. Passwords are hashed as they are copied and keep working.
 
 ### Replacing Spotify covers
 

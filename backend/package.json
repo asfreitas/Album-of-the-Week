@@ -5,23 +5,19 @@
   "main": "../frontend/index.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "nodemon -r dotenv/config server.js ",
+    "dev": "node --watch server.js",
     "client": "npm start --prefix client",
     "test": "node --test test/*.test.js",
     "migrate": "node scripts/migrate-from-mongo.js",
     "relink": "node scripts/relink-albums.js",
     "set-password": "node scripts/set-password.js"
   },
-  "server-dev": "cross-env NODE_ENV=development nodemon server.js",
-  "server-prod": "cross-env NODE_ENV=production nodemon server/server.js",
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
     "dotenv": "^8.2.0",
-    "express": "^4.17.1",
-    "multiparty": "^4.2.2",
-    "nodemon": "^2.0.7",
+    "express": "^4.22.3",
     "pg": "^8.23.1"
   },
   "devDependencies": {
