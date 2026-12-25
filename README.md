@@ -27,7 +27,7 @@ A user called `guest` can look at everything, but can't rate, like or add anythi
 
 Until someone has chosen a password, anyone who knows their name can do it for them. So ask everyone to log in soon after adding them, or send them a reset link (see below) instead of only the address of the site.
 
-Ratings of others stay hidden until you reveal them, for one album or movie at a time. That only changes what you see yourself.
+Ratings of others stay hidden until you reveal them, for one album or movie at a time. That only changes what you see yourself. The album and movie of the week don't show an average until another one takes their place.
 
 People can change their own password by clicking their name. If someone forgot theirs, run `npm run reset-link -- <username>` in `backend` and send them the link it prints. It lets them choose a new password, works once and expires after 24 hours. Set `SITE_URL` in `backend/.env` to the address of the site first. `set-password` also gives an existing user a new password.
 

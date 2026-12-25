@@ -35,7 +35,10 @@ function Item({ kind, item }) {
     const [ratings, setRatings] = useState(item.ratings);
     const [isHidden, setIsHidden] = useState(item.hiddenRatings > 0);
     const [message, setMessage] = useState('');
-    const average = isHidden ? null : ratings.reduce((sum, { rating }) => sum + rating, 0) / ratings.length;
+    // calculated here, so it changes right away when rating
+    const average = isHidden || item[kind.weeklyField]
+        ? null
+        : ratings.reduce((sum, { rating }) => sum + rating, 0) / ratings.length;
     const creator = kind.getCreator(item);
 
     // For changes that are shown right away. Undoes them if they can't be saved.

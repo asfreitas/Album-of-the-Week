@@ -53,7 +53,8 @@ export function RatingList({ ratings, className }) {
     );
 }
 
-// The average of all ratings. Shows nothing when there are none, or while some are hidden.
+// The average of all ratings. Shows nothing when there are none, while some are hidden,
+// or for the album or movie of the week.
 export function Score({ average, count, showCount = false }) {
     if (!count || average === null) {
         return null;

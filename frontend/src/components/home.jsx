@@ -12,8 +12,9 @@ import { useSavedScroll } from '../hooks/useScroll';
 
 import '../styles/home.css';
 
-// While ratings are hidden there is no average, only possibly the own rating
-const getScore = item => item.averageRating ?? item.ratings[0]?.rating ?? -1;
+// While ratings are hidden there is no average, only possibly the own rating.
+// The album or movie of the week has no score yet, so it comes last.
+const getScore = (kind, item) => (item[kind.weeklyField] ? -1 : item.averageRating ?? item.ratings[0]?.rating ?? -1);
 
 // The backend returns the oldest addition first
 const sorts = {
@@ -21,7 +22,7 @@ const sorts = {
     year: { label: 'Release year', sort: items => items.toSorted((a, b) => a.releaseDate - b.releaseDate) },
     rating: {
         label: 'Highest rated',
-        sort: items => items.toSorted((a, b) => getScore(b) - getScore(a))
+        sort: (items, kind) => items.toSorted((a, b) => getScore(kind, b) - getScore(kind, a))
     }
 };
 
@@ -62,7 +63,7 @@ function Collection({ kind, items, onOpen }) {
     const [params, setParams] = useSearchParams();
     const [filter, setFilter] = useState(params.get('filter') ?? '');
     const [sort, setSort] = useState(sorts[params.get('sort')] ? params.get('sort') : 'added');
-    const shown = sorts[sort].sort(items.filter(item => matches(kind, item, filter)));
+    const shown = sorts[sort].sort(items.filter(item => matches(kind, item, filter)), kind);
 
     function saveParams(newFilter, newSort) {
         setParams({

@@ -23,13 +23,17 @@ const kinds = [
         id: { album_id: ids.first },
         rate: '/ratings/addRating',
         reveal: '/album/reveal',
-        paths: ['/album', '/album/year?year=1999', '/album/getWeeklyAlbum', `/album/${ids.first}`]
+        paths: ['/album', '/album/year?year=1999', '/album/getWeeklyAlbum', `/album/${ids.first}`],
+        replace: () => post('alice', '/album/add', { album_id: ids.second, user: 'alice', isAlbumOfTheWeek: true }),
+        list: '/album'
     },
     {
         id: { movie_id: '1' },
         rate: '/movie/rate',
         reveal: '/movie/reveal',
-        paths: ['/movie', '/movie/weekly', '/movie/1']
+        paths: ['/movie', '/movie/weekly', '/movie/1'],
+        replace: () => post('alice', '/movie/add', { movie_id: '2', user: 'alice', isMovieOfTheWeek: true }),
+        list: '/movie'
     }
 ];
 
@@ -76,7 +80,7 @@ for (const kind of kinds) {
         assert.deepEqual(await see('alice', kind), { ratings: [], average: null, hidden: 0 });
 
         await rate('alice', 2);
-        assert.deepEqual(await see('alice', kind), { ratings: ['alice 2'], average: 2, hidden: 0 });
+        assert.deepEqual(await see('alice', kind), { ratings: ['alice 2'], average: null, hidden: 0 });
         assert.deepEqual(await see('carol', kind), { ratings: [], average: null, hidden: 1 });
 
         await rate('bob', 5);
@@ -85,10 +89,10 @@ for (const kind of kinds) {
 
         const { status, body } = await post('alice', kind.reveal, kind.id);
         assert.equal(status, 200);
-        assert.deepEqual([body.ratings.length, body.averageRating, body.hiddenRatings], [2, 3.5, 0]);
+        assert.deepEqual([body.ratings.length, body.averageRating, body.hiddenRatings], [2, null, 0]);
         assert.equal((await post('alice', kind.reveal, kind.id)).status, 200, 'again changes nothing');
 
-        assert.deepEqual(await see('alice', kind), { ratings: ['alice 2', 'bob 5'], average: 3.5, hidden: 0 });
+        assert.deepEqual(await see('alice', kind), { ratings: ['alice 2', 'bob 5'], average: null, hidden: 0 });
         assert.deepEqual((await see('bob', kind)).hidden, 1, 'only for the one who revealed them');
         assert.deepEqual((await see('carol', kind)).hidden, 2);
     });
@@ -98,5 +102,19 @@ for (const kind of kinds) {
         assert.equal((await post('alice', kind.reveal, { [field]: 'nope' })).status, 404);
         assert.equal((await post('alice', kind.reveal, {})).status, 400);
         assert.equal((await post(null, kind.reveal, kind.id)).status, 401);
+    });
+
+    test(`the average shows once something else is the pick of the week: ${kind.list}`, async () => {
+        const [id] = Object.values(kind.id);
+        const paths = [kind.list, `${kind.list}/${id}`, ...(kind.list === '/album' ? ['/album/year?year=1999'] : [])];
+        const getAverages = username => Promise.all(paths.map(async path => {
+            const { body } = await get(username, path);
+            return (Array.isArray(body) ? body[0] : body).averageRating;
+        }));
+
+        assert.deepEqual(await getAverages('alice'), paths.map(() => null));
+        assert.equal((await kind.replace()).status, 201);
+        assert.deepEqual(await getAverages('alice'), paths.map(() => 3.5));
+        assert.deepEqual(await getAverages('carol'), paths.map(() => null), 'not without revealing the ratings');
     });
 }
